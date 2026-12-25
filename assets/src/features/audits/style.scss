@@ -1,0 +1,485 @@
+// Audits feature (Accessibility + SEO). Scoped, tokens only.
+.hlx-root .hlx-f-audits {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hlx-space-4);
+	font-variant-numeric: tabular-nums;
+
+	&__muted {
+		color: var(--hlx-muted);
+		font-size: var(--hlx-fs-sm);
+	}
+
+	&__mono,
+	code {
+		font-family: var(--hlx-mono);
+		font-size: var(--hlx-fs-xs);
+	}
+
+	&__mono {
+		color: var(--hlx-text-2);
+	}
+
+	// Off-screen (not hidden) so axe sees a real, rendered viewport.
+	&__frame-host {
+		position: fixed;
+		top: 0;
+		left: -20000px;
+		width: 1280px;
+		height: 900px;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	&__frame {
+		width: 1280px;
+		height: 900px;
+		border: 0;
+	}
+
+	&__stats {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--hlx-space-4);
+
+		@media (max-width: 1100px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		@media (max-width: 600px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	&__split {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: var(--hlx-space-4);
+
+		@media (max-width: 960px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	&__row-actions {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+	}
+
+	&__card-head {
+		padding: var(--hlx-space-4) var(--hlx-space-4) 0;
+	}
+
+	// Picker.
+	&__picker {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-3);
+	}
+
+	&__picker-head {
+		padding-bottom: var(--hlx-space-2);
+		border-bottom: 1px solid var(--hlx-border);
+	}
+
+	&__targets {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		max-height: 320px;
+		overflow-y: auto;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+		column-gap: var(--hlx-space-6);
+	}
+
+	&__target {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		min-height: 36px;
+		margin: 0;
+		border-bottom: 1px solid var(--hlx-border);
+
+		> :first-child {
+			flex: 0 1 auto;
+			min-width: 0;
+		}
+	}
+
+	&__target-url {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: var(--hlx-muted);
+		font-family: var(--hlx-mono);
+		font-size: var(--hlx-fs-xs);
+		text-align: right;
+	}
+
+	&__custom {
+		display: flex;
+		align-items: flex-end;
+		gap: var(--hlx-space-2);
+		max-width: 520px;
+
+		> :first-child {
+			flex: 1 1 auto;
+		}
+	}
+
+	// Progress.
+	&__current {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		margin: var(--hlx-space-3) 0 0;
+		min-width: 0;
+
+		code {
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+	}
+
+	// Tables.
+	&__rule,
+	&__page {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	&__page-title {
+		color: var(--hlx-text);
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		max-width: 48ch;
+	}
+
+	&__page-url {
+		color: var(--hlx-muted);
+		font-family: var(--hlx-mono);
+		font-size: var(--hlx-fs-xs);
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		max-width: 56ch;
+	}
+
+	&__http {
+		font-family: var(--hlx-mono);
+		font-size: var(--hlx-fs-xs);
+
+		&--4,
+		&--5,
+		&--0 {
+			color: var(--hlx-danger-fg);
+			font-weight: var(--hlx-fw-semibold);
+		}
+
+		&--3 {
+			color: var(--hlx-warning-fg);
+		}
+	}
+
+	// Site checks.
+	&__checks {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			display: grid;
+			grid-template-columns: 20px minmax(120px, 0.6fr) minmax(0, 1.4fr);
+			align-items: center;
+			gap: var(--hlx-space-2);
+			min-height: 36px;
+			margin: 0;
+			border-bottom: 1px solid var(--hlx-border);
+
+			&:last-child {
+				border-bottom: 0;
+			}
+		}
+	}
+
+	&__check-label {
+		color: var(--hlx-text);
+		font-weight: var(--hlx-fw-medium);
+	}
+
+	&__check-value {
+		color: var(--hlx-text-2);
+		font-size: var(--hlx-fs-sm);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+
+	&__weekly {
+		margin-top: var(--hlx-space-4);
+		padding-top: var(--hlx-space-4);
+		border-top: 1px solid var(--hlx-border);
+	}
+
+	&__note {
+		margin: var(--hlx-space-3) 0 0;
+	}
+
+	// Drawers.
+	&__drawer {
+		gap: var(--hlx-space-4);
+	}
+
+	&__drawer-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--hlx-space-2) var(--hlx-space-3);
+	}
+
+	&__ext,
+	&__refs a {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hlx-space-1);
+		color: var(--hlx-accent-text);
+		text-decoration: none;
+
+		&:hover {
+			text-decoration: underline;
+		}
+	}
+
+	&__refs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--hlx-space-3);
+		margin: 0;
+		font-size: var(--hlx-fs-sm);
+	}
+
+	&__prose {
+		margin: 0;
+		color: var(--hlx-text);
+		line-height: var(--hlx-lh);
+	}
+
+	&__h {
+		margin: 0;
+		font-size: var(--hlx-fs-md);
+		font-weight: var(--hlx-fw-semibold);
+	}
+
+	&__advice {
+		display: grid;
+		grid-template-columns: minmax(100px, auto) minmax(0, 1fr);
+		gap: var(--hlx-space-2) var(--hlx-space-4);
+		margin: 0;
+
+		dt {
+			color: var(--hlx-muted);
+			font-size: var(--hlx-fs-sm);
+		}
+
+		dd {
+			margin: 0;
+			color: var(--hlx-text);
+			line-height: var(--hlx-lh);
+		}
+	}
+
+	&__steps {
+		margin: 0;
+		padding-left: var(--hlx-space-5);
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-2);
+		line-height: var(--hlx-lh);
+	}
+
+	&__viols,
+	&__nodes,
+	&__issue-list {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__viols {
+		border: 1px solid var(--hlx-border);
+		border-radius: var(--hlx-radius-md);
+	}
+
+	&__viol {
+		margin: 0;
+		border-bottom: 1px solid var(--hlx-border);
+
+		&:last-child {
+			border-bottom: 0;
+		}
+	}
+
+	&__viol-head {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		width: 100%;
+		padding: var(--hlx-space-3);
+		border: 0;
+		background: transparent;
+		color: var(--hlx-text);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+		transition: background-color var(--hlx-dur-fast) var(--hlx-ease);
+
+		&:hover {
+			background: var(--hlx-hover);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--hlx-focus);
+			outline-offset: -2px;
+		}
+	}
+
+	&__viol-title {
+		flex: 1 1 auto;
+		min-width: 0;
+		font-weight: var(--hlx-fw-medium);
+	}
+
+	&__count {
+		color: var(--hlx-muted);
+		font-size: var(--hlx-fs-xs);
+		white-space: nowrap;
+	}
+
+	&__viol-body {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-3);
+		padding: 0 var(--hlx-space-3) var(--hlx-space-4) var(--hlx-space-8);
+	}
+
+	&__nodes {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-3);
+	}
+
+	&__node {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-2);
+		padding-top: var(--hlx-space-3);
+		border-top: 1px solid var(--hlx-border);
+	}
+
+	&__node-target {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		min-width: 0;
+
+		code {
+			overflow-wrap: anywhere;
+			color: var(--hlx-text-2);
+		}
+	}
+
+	&__summary {
+		margin: 0;
+		white-space: pre-wrap;
+		font-family: inherit;
+		font-size: var(--hlx-fs-sm);
+		color: var(--hlx-text-2);
+	}
+
+	&__issue-list {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-3);
+
+		li {
+			display: flex;
+			align-items: flex-start;
+			gap: var(--hlx-space-3);
+			margin: 0;
+		}
+
+		p {
+			margin: var(--hlx-space-1) 0 0;
+		}
+	}
+
+	// Dashboard cards.
+	&__metrics {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--hlx-space-3);
+	}
+
+	&__metric {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-1);
+	}
+
+	&__metric-value {
+		font-size: var(--hlx-fs-2xl);
+		font-weight: var(--hlx-fw-semibold);
+		line-height: var(--hlx-lh-tight);
+		color: var(--hlx-text);
+	}
+
+	&__metric.is-danger &__metric-value {
+		color: var(--hlx-danger-fg);
+	}
+
+	&__metric.is-warning &__metric-value {
+		color: var(--hlx-warning-fg);
+	}
+
+	&__metric.is-success &__metric-value {
+		color: var(--hlx-success-fg);
+	}
+
+	&__metric-label {
+		color: var(--hlx-muted);
+		font-size: var(--hlx-fs-xs);
+	}
+
+	&__card-foot {
+		margin: var(--hlx-space-3) 0 0;
+	}
+
+	&__card-empty {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--hlx-space-3);
+
+		p {
+			margin: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		&__viol-head {
+			transition: none;
+		}
+	}
+}
+
+// The dashboard card is a Card itself: keep the flex column inside its body only.
+.hlx-root .hlx-f-audits.hlx-f-audits__card {
+	gap: 0;
+}

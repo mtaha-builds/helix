@@ -1,0 +1,192 @@
+// Helix design tokens (v2). Everything is scoped under .hlx-root (the app root
+// and the overlay portal) so WordPress admin chrome is never affected.
+//
+// Palette: true neutral greys with a slight cool tint, one deep teal accent,
+// desaturated semantic colours. Light is the default; dark follows the
+// system unless the user picks a theme. --hlx-accent can be overridden at
+// runtime from helixData.whiteLabel.accent (see app/whiteLabel.js, which sets
+// --hlx-accent-light/-dark and matching -contrast-light/-dark).
+
+$hlx-bp-md: 782px;
+$hlx-bp-lg: 1280px;
+
+@mixin tone-vars($name, $fg, $bg, $solid) {
+	--hlx-#{$name}-fg: #{$fg};
+	--hlx-#{$name}-bg: #{$bg};
+	--hlx-#{$name}-solid: #{$solid};
+}
+
+.hlx-root {
+	// Typography (system stack, no external fonts).
+	--hlx-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+	--hlx-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+	--hlx-fs-xs: 12px;
+	--hlx-fs-sm: 13px;
+	--hlx-fs-md: 14px;
+	--hlx-fs-lg: 16px;
+	--hlx-fs-xl: 18px;
+	--hlx-fs-2xl: 22px;
+	--hlx-fs-3xl: 28px;
+	--hlx-lh: 1.5;
+	--hlx-lh-tight: 1.25;
+	--hlx-fw-regular: 400;
+	--hlx-fw-medium: 500;
+	--hlx-fw-semibold: 600;
+
+	// 4px spacing grid.
+	--hlx-space-1: 4px;
+	--hlx-space-2: 8px;
+	--hlx-space-3: 12px;
+	--hlx-space-4: 16px;
+	--hlx-space-5: 20px;
+	--hlx-space-6: 24px;
+	--hlx-space-8: 32px;
+	--hlx-space-10: 40px;
+	--hlx-space-12: 48px;
+
+	// Shape. Radii 6 / 8 / 12 only.
+	--hlx-radius: 12px;
+	--hlx-radius-md: 8px;
+	--hlx-radius-sm: 6px;
+	--hlx-radius-lg: 12px;
+	--hlx-radius-pill: 999px;
+	--hlx-gap: 16px;
+	--hlx-gap-lg: 24px;
+	--hlx-hairline: 1px solid var(--hlx-border);
+
+	// Layout.
+	--hlx-sidebar-w: 232px;
+	--hlx-sidebar-w-collapsed: 56px;
+	--hlx-topbar-h: 52px;
+	--hlx-content-max: 1440px;
+
+	// Motion (120–240ms, ease-out).
+	--hlx-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+	--hlx-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+	--hlx-dur-fast: 120ms;
+	--hlx-dur: 180ms;
+	--hlx-dur-slow: 240ms;
+
+	// Accent (deep teal). Overridable via --hlx-accent.
+	--hlx-accent: var(--hlx-accent-light, #0e7c86);
+	--hlx-accent-strong: color-mix(in srgb, var(--hlx-accent) 82%, #000);
+	--hlx-accent-text: color-mix(in srgb, var(--hlx-accent) 88%, #000);
+	--hlx-accent-soft: color-mix(in srgb, var(--hlx-accent) 10%, var(--hlx-surface));
+	--hlx-accent-contrast: var(--hlx-accent-contrast-light, #ffffff);
+
+	// Neutrals (light).
+	--hlx-bg: #f6f7f9;
+	--hlx-surface: #ffffff;
+	--hlx-surface-2: #f9fafb;
+	--hlx-surface-3: #f0f2f5;
+	--hlx-hover: rgba(17, 24, 39, 0.04);
+	--hlx-active: rgba(17, 24, 39, 0.07);
+	--hlx-border: #e4e7ec;
+	--hlx-border-strong: #cfd4dc;
+	--hlx-text: #111827;
+	--hlx-text-2: #374151;
+	--hlx-muted: #5b6472;
+	--hlx-faint: #8a929e;
+
+	// Legacy aliases (older components use --hlx-brand-*).
+	--hlx-brand: var(--hlx-accent);
+	--hlx-brand-strong: var(--hlx-accent-strong);
+	--hlx-brand-text: var(--hlx-accent-text);
+	--hlx-brand-soft: var(--hlx-accent-soft);
+
+	--hlx-focus: var(--hlx-accent);
+	--hlx-focus-ring: 0 0 0 2px var(--hlx-surface), 0 0 0 4px var(--hlx-focus);
+	// Elevation only for overlays; cards use hairlines.
+	--hlx-shadow-sm: none;
+	--hlx-shadow: none;
+	--hlx-shadow-lg: 0 1px 2px rgba(17, 24, 39, 0.06), 0 12px 32px -8px rgba(17, 24, 39, 0.18);
+	--hlx-shadow-overlay: var(--hlx-shadow-lg);
+	--hlx-overlay: rgba(17, 24, 39, 0.4);
+	--hlx-code-bg: #f3f4f6;
+	--hlx-code-fg: #1f2937;
+	--hlx-skeleton: #eceef1;
+	--hlx-skeleton-shine: rgba(255, 255, 255, 0.6);
+	--hlx-chart-grid: #eceef1;
+	--hlx-chart-1: var(--hlx-accent);
+	--hlx-chart-2: #6b7a90;
+	--hlx-chart-3: #a8b1bd;
+
+	// Semantic tones: fg (text on bg), bg (tint), solid (dots, bars).
+	@include tone-vars("success", #1d6b3a, #e8f3ec, #2f8a4f);
+	@include tone-vars("warning", #7a5200, #fbf2dc, #b7871a);
+	@include tone-vars("orange", #8f3d0e, #fbeadf, #c2621f);
+	@include tone-vars("danger", #a12a2a, #fbe9e9, #c43c3c);
+	@include tone-vars("info", #3e5168, #ebeff4, #6b7f96);
+	@include tone-vars("neutral", #3f4753, #eef0f3, #8a929e);
+	@include tone-vars("brand", #0b5f67, #e3f2f3, #0e7c86);
+	@include tone-vars("violet", #4b4f7a, #eceef6, #6f739e);
+
+	// Severity aliases.
+	--hlx-sev-critical: var(--hlx-danger-solid);
+	--hlx-sev-high: var(--hlx-orange-solid);
+	--hlx-sev-medium: var(--hlx-warning-solid);
+	--hlx-sev-low: var(--hlx-info-solid);
+	--hlx-sev-info: var(--hlx-neutral-solid);
+
+	// Hero (kept for older pages; now a flat neutral surface, no gradient).
+	--hlx-hero-a: var(--hlx-surface);
+	--hlx-hero-b: var(--hlx-surface);
+	--hlx-hero-c: var(--hlx-surface);
+	--hlx-hero-text: var(--hlx-text);
+	--hlx-hero-muted: var(--hlx-muted);
+
+	color-scheme: light;
+}
+
+.hlx-root[data-hlx-theme="dark"] {
+	--hlx-accent: var(--hlx-accent-dark, #3cc6cf);
+	--hlx-accent-strong: color-mix(in srgb, var(--hlx-accent) 80%, #fff);
+	--hlx-accent-text: color-mix(in srgb, var(--hlx-accent) 85%, #fff);
+	--hlx-accent-soft: color-mix(in srgb, var(--hlx-accent) 14%, var(--hlx-surface));
+	--hlx-accent-contrast: var(--hlx-accent-contrast-dark, #062326);
+
+	--hlx-bg: #0e1013;
+	--hlx-surface: #15181c;
+	--hlx-surface-2: #1a1d22;
+	--hlx-surface-3: #20242a;
+	--hlx-hover: rgba(255, 255, 255, 0.04);
+	--hlx-active: rgba(255, 255, 255, 0.08);
+	--hlx-border: #2a2f36;
+	--hlx-border-strong: #3a4048;
+	--hlx-text: #e8eaed;
+	--hlx-text-2: #c6cad1;
+	--hlx-muted: #9aa1ab;
+	--hlx-faint: #737a85;
+
+	--hlx-shadow-lg: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -10px rgba(0, 0, 0, 0.6);
+	--hlx-overlay: rgba(0, 0, 0, 0.55);
+	--hlx-code-bg: #0b0d10;
+	--hlx-code-fg: #d7dbe0;
+	--hlx-skeleton: #1f2328;
+	--hlx-skeleton-shine: rgba(255, 255, 255, 0.04);
+	--hlx-chart-grid: #23272d;
+	--hlx-chart-2: #8b98aa;
+	--hlx-chart-3: #4f5864;
+
+	@include tone-vars("success", #8fd1a5, rgba(76, 175, 110, 0.14), #4caf6e);
+	@include tone-vars("warning", #e6c36f, rgba(214, 168, 60, 0.14), #d6a83c);
+	@include tone-vars("orange", #eea676, rgba(222, 128, 66, 0.15), #de8042);
+	@include tone-vars("danger", #f0a0a0, rgba(222, 92, 92, 0.15), #de5c5c);
+	@include tone-vars("info", #aebccc, rgba(140, 160, 184, 0.14), #8ca0b8);
+	@include tone-vars("neutral", #c6cad1, rgba(154, 161, 171, 0.14), #9aa1ab);
+	@include tone-vars("brand", #8fe0e5, rgba(60, 198, 207, 0.14), #3cc6cf);
+	@include tone-vars("violet", #bfc2e0, rgba(150, 155, 205, 0.14), #969bcd);
+
+	color-scheme: dark;
+}
+
+// Severity → tone mapping (used by .hlx-sev--*, .hlx-fill--*).
+$hlx-severity-tones: (
+	"critical": "danger",
+	"high": "orange",
+	"medium": "warning",
+	"low": "info",
+	"info": "neutral",
+);
+
+$hlx-tones: "success", "warning", "orange", "danger", "info", "neutral", "brand", "violet";

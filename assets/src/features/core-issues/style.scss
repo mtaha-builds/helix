@@ -1,0 +1,355 @@
+// Issues & Errors page. Scoped under .hlx-root .hlx-issues-page.
+
+$sev-tones: (
+	"critical": "danger",
+	"high": "orange",
+	"medium": "warning",
+	"low": "info",
+	"info": "neutral",
+);
+
+.hlx-root .hlx-issues-page {
+	// Nine columns: a little less side padding keeps them all inside 1440px.
+	.hlx-table th,
+	.hlx-table td {
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+
+	// ---------- Summary strip ----------
+	.hlx-issues-summary {
+		display: grid;
+		gap: 12px;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+
+		@media (min-width: 782px) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+
+		@media (min-width: 1280px) {
+			grid-template-columns: 1.3fr repeat(5, minmax(0, 1fr));
+		}
+
+		&__total {
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			padding: 14px 18px;
+			border-radius: var(--hlx-radius);
+			border: 1px solid var(--hlx-border);
+			background: var(--hlx-surface);
+			color: var(--hlx-text);
+		}
+
+		&__num {
+			font-size: var(--hlx-fs-3xl);
+			font-weight: 700;
+			line-height: 1;
+			font-variant-numeric: tabular-nums;
+		}
+
+		&__label {
+			margin-top: 4px;
+			font-size: var(--hlx-fs-sm);
+			color: var(--hlx-muted);
+		}
+
+		&__sev {
+			display: flex;
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 8px;
+			padding: 12px 14px;
+			border-radius: var(--hlx-radius);
+			border: 1px solid var(--hlx-border);
+			background: var(--hlx-surface);
+			cursor: pointer;
+			text-align: left;
+			font: inherit;
+			color: var(--hlx-text);
+			transition: background-color var(--hlx-dur-fast) var(--hlx-ease), border-color var(--hlx-dur-fast) var(--hlx-ease);
+
+			&:hover {
+				border-color: var(--hlx-border-strong);
+				background: var(--hlx-surface-2);
+			}
+
+			@media (prefers-reduced-motion: reduce) {
+				transition: none;
+			}
+
+			&:focus-visible {
+				outline: none;
+				box-shadow: var(--hlx-focus-ring);
+			}
+
+			&.is-on {
+				border-color: var(--hlx-accent);
+				box-shadow: inset 0 0 0 1px var(--hlx-accent);
+			}
+		}
+
+		&__count {
+			font-size: var(--hlx-fs-2xl);
+			font-weight: 700;
+			line-height: 1;
+			font-variant-numeric: tabular-nums;
+		}
+
+		&__bar {
+			display: block;
+			width: 100%;
+			height: 4px;
+			border-radius: 4px;
+			background: var(--hlx-surface-3);
+			overflow: hidden;
+
+			> span {
+				display: block;
+				height: 100%;
+				width: 100%;
+				transform-origin: left center;
+				transition: transform 700ms var(--hlx-ease);
+			}
+		}
+	}
+
+	// ---------- Filters ----------
+	.hlx-issues-filters {
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+
+		&__top {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px 16px;
+			align-items: center;
+		}
+
+		&__search {
+			flex: 1 1 280px;
+			max-width: 420px;
+		}
+
+		&__row {
+			display: grid;
+			gap: 12px;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: end;
+
+			@media (min-width: 782px) {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+
+			@media (min-width: 1280px) {
+				grid-template-columns: 1.6fr 1.2fr 1fr 1.2fr 1fr auto;
+			}
+
+			.hlx-field {
+				margin: 0;
+				min-width: 0;
+			}
+
+			select {
+				width: 100%;
+				max-width: 100%;
+			}
+		}
+
+		&__order {
+			display: flex;
+			flex-direction: column;
+			gap: 4px;
+		}
+
+		&__active {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			flex-wrap: wrap;
+			font-size: var(--hlx-fs-sm);
+			color: var(--hlx-muted);
+			padding-top: 10px;
+			border-top: 1px dashed var(--hlx-border);
+		}
+	}
+
+	.hlx-issues-sev {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.hlx-sev-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 32px;
+		padding: 4px 12px;
+		border-radius: var(--hlx-radius-pill);
+		border: 1px solid var(--hlx-border-strong);
+		background: var(--hlx-surface);
+		color: var(--hlx-text-2);
+		font: inherit;
+		font-size: var(--hlx-fs-sm);
+		font-weight: 600;
+		cursor: pointer;
+		transition: background var(--hlx-dur), border-color var(--hlx-dur), color var(--hlx-dur), transform var(--hlx-dur) var(--hlx-ease);
+
+		&:hover {
+			border-color: var(--hlx-brand);
+		}
+
+		&:active {
+			transform: scale(0.98);
+		}
+
+		&:focus-visible {
+			outline: none;
+			box-shadow: var(--hlx-focus-ring);
+		}
+
+		&__shape {
+			display: inline-flex;
+		}
+
+		&__count {
+			font-variant-numeric: tabular-nums;
+			padding: 0 6px;
+			border-radius: var(--hlx-radius-pill);
+			background: var(--hlx-surface-3);
+			color: var(--hlx-text-2);
+			font-size: var(--hlx-fs-xs);
+		}
+
+		&--all.is-on {
+			background: var(--hlx-brand-soft);
+			border-color: var(--hlx-brand);
+			color: var(--hlx-brand-text);
+		}
+
+		@each $sev, $tone in $sev-tones {
+			&--#{$sev} .hlx-sev-chip__shape {
+				color: var(--hlx-#{$tone}-solid);
+			}
+
+			&--#{$sev}.is-on {
+				background: var(--hlx-#{$tone}-bg);
+				border-color: var(--hlx-#{$tone}-solid);
+				color: var(--hlx-#{$tone}-fg);
+			}
+		}
+	}
+
+	// ---------- Bulk bar ----------
+	.hlx-issues-bulk {
+		position: sticky;
+		top: 40px;
+		z-index: 5;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 14px;
+		padding: 10px 14px;
+		border-radius: var(--hlx-radius-md);
+		background: var(--hlx-surface);
+		border: 1px solid var(--hlx-accent);
+		box-shadow: var(--hlx-shadow-lg);
+
+		&__count {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			font-weight: 600;
+			color: var(--hlx-brand-text);
+		}
+
+		.hlx-field {
+			margin: 0;
+		}
+	}
+
+	// ---------- Table ----------
+	.hlx-issues-table {
+		overflow: hidden;
+
+		&__err {
+			margin: 12px;
+		}
+
+		&__foot {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			padding: 4px 16px 12px;
+
+			.hlx-pagination {
+				flex: 1;
+			}
+		}
+
+		&__per {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			margin: 0;
+
+			.hlx-field__label {
+				margin: 0;
+				white-space: nowrap;
+			}
+		}
+
+		tr.is-selected > td {
+			background: var(--hlx-brand-soft);
+		}
+	}
+
+	.hlx-col-select {
+		width: 36px;
+		padding-right: 0;
+	}
+
+	.hlx-issues-check {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		cursor: pointer;
+
+		input {
+			margin: 0;
+			width: 16px;
+			height: 16px;
+			accent-color: var(--hlx-brand);
+		}
+	}
+
+	.hlx-issues-title {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		text-align: left;
+
+		&__meta {
+			font-size: var(--hlx-fs-xs);
+			color: var(--hlx-muted);
+			font-weight: 400;
+		}
+	}
+}
+
+.hlx-root .hlx-issue-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hlx-space-2);
+}
+
+.hlx-root .hlx-issues-pillar {
+	color: var(--hlx-text-2);
+	white-space: nowrap;
+}

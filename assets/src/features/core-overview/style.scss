@@ -1,0 +1,242 @@
+// Overview (mission control). Tokens only.
+.hlx-root .hlx-f-core-overview {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hlx-space-4);
+
+	.hlx-ov-url {
+		font-variant-numeric: tabular-nums;
+		color: var(--hlx-text-2);
+	}
+
+	.hlx-ov-alert {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		padding: var(--hlx-space-2) var(--hlx-space-3);
+		border: 1px solid var(--hlx-border);
+		border-left: 3px solid var(--hlx-sev-high);
+		border-radius: var(--hlx-radius-md);
+		background: var(--hlx-surface);
+		color: var(--hlx-text);
+
+		> svg {
+			color: var(--hlx-sev-high);
+			flex: none;
+		}
+
+		> span {
+			flex: 1;
+		}
+	}
+
+	.hlx-ov-grid {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-auto-flow: row;
+		gap: var(--hlx-space-4);
+		align-items: stretch;
+	}
+
+	.hlx-ov-cell {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+
+		> * {
+			flex: 1;
+		}
+	}
+
+	.hlx-ov-cell--span-1 {
+		grid-column: span 1;
+	}
+
+	.hlx-ov-cell--span-2 {
+		grid-column: span 2;
+	}
+
+	.hlx-ov-cell--span-3 {
+		grid-column: 1 / -1;
+	}
+
+	@media (max-width: 1279px) {
+		.hlx-ov-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.hlx-ov-cell--span-2,
+		.hlx-ov-cell--span-3 {
+			grid-column: 1 / -1;
+		}
+	}
+
+	@media (max-width: 960px) {
+		.hlx-ov-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.hlx-ov-cell--span-1 {
+			grid-column: 1 / -1;
+		}
+	}
+
+	.hlx-ov-card {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-3);
+		height: 100%;
+	}
+
+	// Scan widget.
+	.hlx-ov-scan__body {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-6);
+	}
+
+	.hlx-ov-scan__facts {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--hlx-space-2);
+		min-width: 0;
+		flex: 1;
+	}
+
+	.hlx-ov-scan__status {
+		margin: 0;
+		font-weight: 600;
+		color: var(--hlx-text);
+	}
+
+	.hlx-ov-checks {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, auto));
+		gap: var(--hlx-space-1) var(--hlx-space-6);
+		margin: 0;
+
+		dt {
+			color: var(--hlx-muted);
+			font-size: 12px;
+		}
+
+		dd {
+			margin: 0;
+			font-size: 18px;
+			font-weight: 600;
+			color: var(--hlx-text);
+		}
+	}
+
+	.hlx-ov-scan__progress {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-2);
+	}
+
+	.hlx-ov-scan__progress-row {
+		display: flex;
+		justify-content: space-between;
+		color: var(--hlx-text-2);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.hlx-ov-scan__current {
+		margin: 0;
+		font-size: 12px;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.hlx-ov-error {
+		margin: 0;
+		color: var(--hlx-danger-fg);
+	}
+
+	// Severity widget.
+	.hlx-ov-big {
+		margin: 0;
+		font-size: 28px;
+		line-height: 1.1;
+		font-weight: 600;
+		color: var(--hlx-text);
+		letter-spacing: -0.01em;
+	}
+
+	.hlx-ov-sev__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+
+		li {
+			margin: 0;
+		}
+	}
+
+	.hlx-ov-sev__row {
+		width: 100%;
+		justify-content: space-between;
+	}
+
+	// Events widget.
+	.hlx-ov-events__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.hlx-ov-event {
+		display: grid;
+		grid-template-columns: 16px minmax(0, 1fr) auto;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		margin: 0;
+		padding: var(--hlx-space-2) 0;
+		border-top: 1px solid var(--hlx-border);
+		color: var(--hlx-text);
+
+		&:first-child {
+			border-top: 0;
+		}
+
+		> svg {
+			color: var(--hlx-muted);
+		}
+
+		time,
+		.hlx-reltime {
+			color: var(--hlx-muted);
+			font-size: 12px;
+			white-space: nowrap;
+		}
+	}
+
+	.hlx-ov-event--critical > svg,
+	.hlx-ov-event--error > svg {
+		color: var(--hlx-sev-critical);
+	}
+
+	.hlx-ov-event--high > svg,
+	.hlx-ov-event--warning > svg {
+		color: var(--hlx-sev-high);
+	}
+
+	.hlx-ov-event--success > svg {
+		color: var(--hlx-success-fg);
+	}
+
+	.hlx-ov-event__title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.hlx-ov-cell.is-empty,
+	.hlx-ov-cell:empty {
+		display: none;
+	}
+}

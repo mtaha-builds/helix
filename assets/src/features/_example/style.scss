@@ -1,0 +1,6 @@
+// Feature styles: scope everything under .hlx-f-<id> and use tokens only.
+.hlx-root .hlx-f-example {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hlx-space-4);
+}

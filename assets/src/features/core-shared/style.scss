@@ -1,0 +1,478 @@
+// Shared styles for the Security, Performance and Database pages (and Issues).
+// Scoped under .hlx-root; CSS variables come from styles/_tokens.scss.
+// Breakpoints match the design system: 782px (md) and 1280px (lg).
+
+.hlx-root {
+	// ---------- Gauge ----------
+	.hlx-gauge {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		margin: 0;
+
+		svg {
+			display: block;
+			max-width: 100%;
+			height: auto;
+			overflow: visible;
+		}
+
+		&__graphic {
+			position: relative;
+			display: block;
+			padding-bottom: 2px;
+		}
+
+		&__track {
+			stroke: var(--hlx-surface-3);
+		}
+
+		&__arc {
+			transition: stroke-dashoffset 900ms var(--hlx-ease);
+			background: none;
+		}
+
+		&__center {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			pointer-events: none;
+		}
+
+		&__value {
+			font-size: var(--hlx-fs-2xl);
+			font-weight: 700;
+			color: var(--hlx-text);
+			font-variant-numeric: tabular-nums;
+			line-height: 1.1;
+		}
+
+		&__label {
+			font-size: var(--hlx-fs-xs);
+			color: var(--hlx-muted);
+			text-transform: none;
+			letter-spacing: 0;
+			font-weight: 600;
+		}
+
+		&__caption {
+			margin-top: 10px;
+			font-size: var(--hlx-fs-sm);
+			color: var(--hlx-muted);
+			text-align: center;
+		}
+	}
+
+	.hlx-gauge-wrap {
+		position: relative;
+	}
+
+	// ---------- Metric tile ----------
+	.hlx-metric {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		min-height: 128px;
+		transition: transform var(--hlx-dur) var(--hlx-ease), box-shadow var(--hlx-dur) var(--hlx-ease);
+
+		&:hover {
+			border-color: var(--hlx-border-strong);
+		}
+
+		&__top {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		&__icon {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 34px;
+			height: 34px;
+			border-radius: 10px;
+			background: var(--hlx-surface-3);
+			flex: none;
+		}
+
+		&__label {
+			font-size: var(--hlx-fs-sm);
+			font-weight: 600;
+			color: var(--hlx-text-2);
+		}
+
+		&__value {
+			display: flex;
+			align-items: baseline;
+			gap: 6px;
+		}
+
+		&__num {
+			font-size: var(--hlx-fs-3xl);
+			font-weight: 700;
+			color: var(--hlx-text);
+			line-height: 1;
+			font-variant-numeric: tabular-nums;
+			letter-spacing: -0.01em;
+		}
+
+		&__unit {
+			font-size: var(--hlx-fs-lg);
+			font-weight: 600;
+			color: var(--hlx-muted);
+		}
+
+		&__hint {
+			font-size: var(--hlx-fs-sm);
+			color: var(--hlx-muted);
+		}
+	}
+
+	@each $tone in "success", "warning", "orange", "danger", "info", "neutral", "brand", "violet" {
+		.hlx-metric__icon.hlx-tone--#{$tone} {
+			background: var(--hlx-#{$tone}-bg);
+		}
+	}
+
+	// ---------- Check list ----------
+	.hlx-audit-checks {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+	}
+
+	.hlx-audit-check {
+		display: flex;
+		gap: 12px;
+		align-items: flex-start;
+		padding: 12px 4px;
+		margin: 0;
+		border-top: 1px solid var(--hlx-border);
+
+		&:first-child {
+			border-top: 0;
+		}
+
+		&__body {
+			flex: 1;
+			min-width: 0;
+		}
+
+		&__head {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 6px 10px;
+		}
+
+		&__title {
+			font-weight: 600;
+			color: var(--hlx-text);
+		}
+
+		&__status {
+			font-size: var(--hlx-fs-xs);
+			font-weight: 600;
+			text-transform: none;
+			letter-spacing: 0;
+		}
+
+		&__count,
+		&__time {
+			font-size: var(--hlx-fs-xs);
+			color: var(--hlx-muted);
+		}
+
+		&__msg {
+			margin: 4px 0 0;
+			color: var(--hlx-text-2);
+			font-size: var(--hlx-fs-sm);
+			overflow-wrap: anywhere;
+		}
+
+		&__limit {
+			display: flex;
+			gap: 6px;
+			align-items: flex-start;
+			margin: 6px 0 0;
+			font-size: var(--hlx-fs-xs);
+			color: var(--hlx-muted);
+
+			.hlx-icon {
+				margin-top: 2px;
+				flex: none;
+			}
+		}
+
+		&__toggle {
+			margin-top: 6px;
+		}
+
+		&__data {
+			margin-top: 8px;
+		}
+	}
+
+	// ---------- Notices ----------
+	.hlx-audit-notice {
+		display: flex;
+		gap: 14px;
+		align-items: flex-start;
+		padding: 14px 18px;
+		border-radius: var(--hlx-radius-md);
+		border: 1px solid var(--hlx-border);
+		background: var(--hlx-surface);
+		box-shadow: var(--hlx-shadow-sm);
+		position: relative;
+		overflow: hidden;
+
+		&::before {
+			content: "";
+			position: absolute;
+			left: 0;
+			top: 0;
+			bottom: 0;
+			width: 4px;
+			background: var(--hlx-info-solid);
+		}
+
+		&__icon {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 36px;
+			height: 36px;
+			border-radius: 10px;
+			flex: none;
+			background: var(--hlx-info-bg);
+			color: var(--hlx-info-fg);
+		}
+
+		&__text {
+			display: flex;
+			flex-direction: column;
+			gap: 2px;
+			font-size: var(--hlx-fs-sm);
+			color: var(--hlx-text-2);
+
+			strong {
+				color: var(--hlx-text);
+				font-size: var(--hlx-fs-md);
+			}
+		}
+
+		@each $tone in "warning", "success", "brand", "info", "danger" {
+			&--#{$tone}::before {
+				background: var(--hlx-#{$tone}-solid);
+			}
+
+			&--#{$tone} .hlx-audit-notice__icon {
+				background: var(--hlx-#{$tone}-bg);
+				color: var(--hlx-#{$tone}-fg);
+			}
+		}
+	}
+
+	.hlx-audit-nodata {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin: 0;
+		color: var(--hlx-muted);
+		font-size: var(--hlx-fs-sm);
+	}
+
+	// ---------- On/off state pill ----------
+	.hlx-state {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 3px 10px;
+		border-radius: var(--hlx-radius-pill);
+		font-size: var(--hlx-fs-xs);
+		font-weight: 600;
+		white-space: nowrap;
+
+		&--on {
+			background: var(--hlx-success-bg);
+			color: var(--hlx-success-fg);
+		}
+
+		&--off {
+			background: var(--hlx-warning-bg);
+			color: var(--hlx-warning-fg);
+		}
+
+		&--neutral,
+		&--unknown {
+			background: var(--hlx-neutral-bg);
+			color: var(--hlx-neutral-fg);
+		}
+	}
+
+	// ---------- Page building blocks ----------
+	.hlx-audit-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 16px;
+		align-items: center;
+		color: var(--hlx-muted);
+		font-size: var(--hlx-fs-sm);
+
+		> span {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+		}
+	}
+
+	.hlx-audit-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+
+		> li {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 9px 0;
+			margin: 0;
+			border-top: 1px solid var(--hlx-border);
+			font-size: var(--hlx-fs-sm);
+			color: var(--hlx-text-2);
+
+			&:first-child {
+				border-top: 0;
+			}
+		}
+
+		&__main {
+			flex: 1;
+			min-width: 0;
+			overflow-wrap: anywhere;
+		}
+
+		&__value {
+			font-variant-numeric: tabular-nums;
+			color: var(--hlx-text);
+			font-weight: 600;
+			white-space: nowrap;
+		}
+	}
+
+	.hlx-audit-mono {
+		font-family: var(--hlx-mono);
+		font-size: 12px;
+		overflow-wrap: anywhere;
+		word-break: break-all;
+	}
+
+	.hlx-audit-split {
+		display: grid;
+		gap: var(--hlx-gap);
+		grid-template-columns: minmax(0, 1fr);
+		align-items: center;
+
+		@media (min-width: 782px) {
+			grid-template-columns: auto minmax(0, 1fr);
+		}
+	}
+
+	.hlx-audit-kpis {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+
+		@media (min-width: 1280px) {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.hlx-audit-kpi {
+		padding: 12px 14px;
+		border-radius: var(--hlx-radius-md);
+		background: var(--hlx-surface-2);
+		border: 1px solid var(--hlx-border);
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+
+		&__label {
+			font-size: var(--hlx-fs-xs);
+			color: var(--hlx-muted);
+			font-weight: 600;
+			text-transform: none;
+			letter-spacing: 0;
+		}
+
+		&__value {
+			font-size: var(--hlx-fs-xl);
+			font-weight: 700;
+			color: var(--hlx-text);
+			font-variant-numeric: tabular-nums;
+		}
+
+		&__hint {
+			font-size: var(--hlx-fs-xs);
+			color: var(--hlx-muted);
+		}
+	}
+
+	.hlx-audit-header-aside {
+		display: flex;
+		align-items: center;
+		gap: 24px;
+		flex-wrap: wrap;
+	}
+
+	.hlx-audit-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	// ---------- All checks disclosure ----------
+	.hlx-audit-all {
+		> summary {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			cursor: pointer;
+			font-weight: 600;
+			color: var(--hlx-brand-text);
+			list-style: none;
+			border-radius: 8px;
+			padding: 4px;
+
+			&::-webkit-details-marker {
+				display: none;
+			}
+
+			&:focus-visible {
+				outline: none;
+				box-shadow: var(--hlx-focus-ring);
+			}
+
+			.hlx-icon {
+				transition: transform var(--hlx-dur) var(--hlx-ease);
+			}
+		}
+
+		&[open] > summary .hlx-icon {
+			transform: rotate(180deg);
+		}
+
+		&[open] > summary {
+			margin-bottom: 8px;
+		}
+	}
+
+}

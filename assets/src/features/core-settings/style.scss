@@ -1,0 +1,302 @@
+// Settings + Monitoring form pieces. Page-local; scoped under .hlx-root.
+
+.hlx-root {
+	.hlx-settings-group,
+	.hlx-mon-group {
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		min-width: 0;
+		margin: 0;
+	}
+
+	.hlx-settings-group--danger {
+		border-color: var(--hlx-danger-bg);
+	}
+
+	.hlx-setting {
+		position: relative;
+		padding-top: 14px;
+		border-top: 1px solid var(--hlx-border);
+
+		.hlx-card__header + & {
+			padding-top: 0;
+			border-top: 0;
+		}
+	}
+
+	.hlx-setting--number {
+		max-width: 360px;
+
+		input[type="number"] {
+			max-width: 200px;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+
+	// A lone or trailing odd card takes the full row instead of leaving a hole.
+	.hlx-settings-grid > :last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+
+	.hlx-settings-pair {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0 20px;
+
+		@media (min-width: 1280px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.hlx-setting-note {
+		display: flex;
+		align-items: flex-start;
+		gap: 8px;
+		margin: -6px 0 0;
+		padding: 8px 12px;
+		border-radius: var(--hlx-radius-sm);
+		background: var(--hlx-surface-2);
+		color: var(--hlx-text-2);
+		font-size: var(--hlx-fs-sm);
+
+		.hlx-icon {
+			flex: none;
+			margin-top: 2px;
+			color: var(--hlx-brand-text);
+		}
+	}
+
+	.hlx-settings-hint {
+		margin: 0;
+		font-size: var(--hlx-fs-sm);
+	}
+
+	// Sticky save bar.
+	.hlx-savebar {
+		position: sticky;
+		bottom: 12px;
+		z-index: 5;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 12px 16px;
+		border-radius: var(--hlx-radius);
+		border: 1px solid var(--hlx-border);
+		background: var(--hlx-surface);
+		box-shadow: var(--hlx-shadow);
+		transition: border-color var(--hlx-dur) var(--hlx-ease), box-shadow var(--hlx-dur) var(--hlx-ease);
+
+		&.is-dirty {
+			border-color: var(--hlx-brand);
+			box-shadow: var(--hlx-shadow-lg);
+		}
+
+		&.has-error {
+			border-color: var(--hlx-danger-solid);
+		}
+
+		&__status {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			font-size: var(--hlx-fs-sm);
+			font-weight: 600;
+			color: var(--hlx-text-2);
+		}
+
+		&.is-dirty .hlx-savebar__status {
+			color: var(--hlx-brand-text);
+		}
+
+		&.has-error .hlx-savebar__status {
+			color: var(--hlx-danger-fg);
+		}
+
+		&__actions {
+			display: flex;
+			gap: 8px;
+		}
+	}
+
+	// Test email tool.
+	.hlx-settings-tool__form {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: 12px;
+
+		.hlx-field {
+			flex: 1 1 280px;
+			max-width: 460px;
+		}
+
+		> .hlx-btn {
+			margin-top: 26px;
+		}
+	}
+
+	.hlx-settings-tool__result {
+		margin-top: 14px;
+	}
+
+	.hlx-settings-tool__time {
+		opacity: 0.8;
+		font-size: 12px;
+		white-space: nowrap;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.hlx-root .hlx-savebar.is-dirty {
+		animation: hlx-savebar-in 320ms var(--hlx-ease);
+	}
+
+	@keyframes hlx-savebar-in {
+		from {
+			transform: translateY(6px);
+		}
+
+		to {
+			transform: none;
+		}
+	}
+}
+
+// Settings v2: features list, feature settings, disclosure.
+.hlx-root .hlx-f-core-settings {
+	.hlx-tabs__panel,
+	[role="tabpanel"] {
+		padding-top: var(--hlx-space-4);
+	}
+
+	.hlx-feature-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.hlx-feature-row {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--hlx-space-4);
+		margin: 0;
+		padding: var(--hlx-space-3) 0;
+		border-top: 1px solid var(--hlx-border);
+
+		&:first-child {
+			border-top: 0;
+		}
+	}
+
+	.hlx-feature-row__text {
+		min-width: 0;
+		flex: 1;
+	}
+
+	.hlx-feature-row__title {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		margin: 0;
+		font-weight: 600;
+		color: var(--hlx-text);
+	}
+
+	.hlx-feature-row__desc {
+		margin: var(--hlx-space-1) 0 0;
+		max-width: 72ch;
+	}
+
+	.hlx-feature-row__error {
+		display: flex;
+		gap: var(--hlx-space-1);
+		align-items: center;
+		margin: var(--hlx-space-1) 0 0;
+		color: var(--hlx-warning-fg);
+	}
+
+	.hlx-feature-settings {
+		display: grid;
+		grid-template-columns: 220px minmax(0, 1fr);
+		gap: var(--hlx-space-6);
+		align-items: start;
+
+		@media (max-width: 960px) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+
+	.hlx-feature-settings__nav {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-1);
+		position: sticky;
+		top: var(--hlx-space-12);
+	}
+
+	.hlx-feature-settings__item {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		width: 100%;
+		padding: var(--hlx-space-2) var(--hlx-space-3);
+		border: 0;
+		border-radius: var(--hlx-radius-sm);
+		background: transparent;
+		color: var(--hlx-text-2);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+		transition: background-color var(--hlx-dur-fast) var(--hlx-ease), color var(--hlx-dur-fast) var(--hlx-ease);
+
+		&:hover {
+			background: var(--hlx-surface-2);
+			color: var(--hlx-text);
+		}
+
+		&.is-active {
+			background: var(--hlx-accent-soft);
+			color: var(--hlx-accent-text);
+			font-weight: 600;
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--hlx-accent);
+			outline-offset: 1px;
+		}
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
+	}
+
+	.hlx-disclosure {
+		width: 100%;
+		border-collapse: collapse;
+
+		th,
+		td {
+			padding: var(--hlx-space-2) var(--hlx-space-2) var(--hlx-space-2) 0;
+			border-top: 1px solid var(--hlx-border);
+			text-align: left;
+			vertical-align: top;
+		}
+
+		th {
+			color: var(--hlx-muted);
+			font-weight: 500;
+			font-size: 12px;
+			border-top: 0;
+		}
+
+		code {
+			font-size: 12px;
+			white-space: nowrap;
+		}
+	}
+}

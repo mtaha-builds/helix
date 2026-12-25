@@ -1,0 +1,310 @@
+// Support desk and privacy: scoped under .hlx-f-care, tokens only.
+.hlx-root .hlx-f-care {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hlx-space-4);
+	min-width: 0;
+
+	.hlx-f-care__tab {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-4);
+		padding-top: var(--hlx-space-4);
+		min-width: 0;
+	}
+
+	.hlx-f-care__muted {
+		color: var(--hlx-muted);
+		font-size: var(--hlx-fs-sm);
+	}
+
+	.hlx-f-care__sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.hlx-f-care__subject {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-1);
+		min-width: 0;
+
+		strong {
+			font-weight: var(--hlx-fw-semibold);
+			color: var(--hlx-text);
+			overflow-wrap: anywhere;
+		}
+	}
+
+	.hlx-f-care__who {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+	}
+
+	.hlx-f-care__timer {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hlx-space-1);
+		font-size: var(--hlx-fs-sm);
+		font-variant-numeric: tabular-nums;
+		color: var(--hlx-text-2);
+
+		&.is-warning { color: var(--hlx-warning-fg); }
+		&.is-breached,
+		&.is-missed { color: var(--hlx-danger-fg); font-weight: var(--hlx-fw-semibold); }
+		&.is-met { color: var(--hlx-success-fg); }
+	}
+
+	.hlx-f-care__form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-4);
+	}
+
+	.hlx-f-care__sla-hint {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-1);
+		margin: 0;
+	}
+
+	.hlx-f-care__upload {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--hlx-space-2);
+	}
+
+	.hlx-f-care__files {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-1);
+		width: 100%;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			display: flex;
+			align-items: center;
+			gap: var(--hlx-space-2);
+			font-size: var(--hlx-fs-sm);
+		}
+	}
+
+	.hlx-f-care__file-x,
+	.hlx-f-care__linkbtn {
+		background: none;
+		border: 0;
+		padding: 0;
+		color: var(--hlx-accent-text);
+		cursor: pointer;
+		font: inherit;
+
+		&:focus-visible {
+			outline: 2px solid var(--hlx-accent);
+			outline-offset: 2px;
+			border-radius: var(--hlx-radius-sm);
+		}
+	}
+
+	.hlx-f-care__file-x { color: var(--hlx-muted); }
+	.hlx-f-care__linkbtn { text-decoration: underline; text-underline-offset: 2px; }
+
+	// Ticket drawer.
+	.hlx-f-care__ticket {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-4);
+	}
+
+	.hlx-f-care__timers {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+		gap: var(--hlx-space-3);
+		padding: var(--hlx-space-3);
+		border: 1px solid var(--hlx-border);
+		border-radius: var(--hlx-radius-md);
+		background: var(--hlx-surface-2);
+
+		> div {
+			display: flex;
+			flex-direction: column;
+			gap: var(--hlx-space-1);
+		}
+	}
+
+	.hlx-f-care__label {
+		font-size: var(--hlx-fs-xs);
+		color: var(--hlx-muted);
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+
+	.hlx-f-care__thread {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-3);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.hlx-f-care__msg {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-2);
+		padding: var(--hlx-space-3);
+		border: 1px solid var(--hlx-border);
+		border-radius: var(--hlx-radius-md);
+		background: var(--hlx-surface);
+
+		&.is-agency { border-left: 3px solid var(--hlx-brand-solid); }
+		&.is-note { background: var(--hlx-warning-bg); border-color: var(--hlx-warning-bg); }
+
+		&.is-system {
+			flex-direction: row;
+			align-items: center;
+			gap: var(--hlx-space-2);
+			padding: 0 var(--hlx-space-1);
+			border: 0;
+			background: none;
+			color: var(--hlx-muted);
+			font-size: var(--hlx-fs-sm);
+		}
+	}
+
+	.hlx-f-care__msg-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		font-size: var(--hlx-fs-sm);
+
+		strong { color: var(--hlx-text); }
+	}
+
+	.hlx-f-care__msg-body {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+		color: var(--hlx-text);
+		line-height: 1.55;
+	}
+
+	.hlx-f-care__composer {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-3);
+		padding-top: var(--hlx-space-3);
+		border-top: 1px solid var(--hlx-border);
+	}
+
+	// SLA editor.
+	.hlx-f-care__sla {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-4);
+		overflow-x: auto;
+	}
+
+	.hlx-f-care__sla-table {
+		width: 100%;
+		min-width: 560px;
+		border-collapse: collapse;
+
+		th,
+		td {
+			padding: var(--hlx-space-2);
+			text-align: left;
+			vertical-align: middle;
+			border-bottom: 1px solid var(--hlx-border);
+		}
+
+		thead th {
+			font-size: var(--hlx-fs-xs);
+			font-weight: var(--hlx-fw-semibold);
+			color: var(--hlx-muted);
+		}
+	}
+
+	.hlx-f-care__days {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--hlx-space-3);
+		margin: 0;
+		padding: 0;
+		border: 0;
+
+		legend {
+			width: 100%;
+			margin-bottom: var(--hlx-space-2);
+			font-weight: var(--hlx-fw-semibold);
+			color: var(--hlx-text);
+		}
+	}
+
+	// Privacy.
+	.hlx-f-care__trackers {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: var(--hlx-space-2);
+			padding: var(--hlx-space-2) 0;
+			border-bottom: 1px solid var(--hlx-border);
+		}
+
+		li:last-child { border-bottom: 0; }
+	}
+
+	.hlx-f-care__card-num {
+		display: flex;
+		align-items: baseline;
+		gap: var(--hlx-space-2);
+		font-variant-numeric: tabular-nums;
+
+		strong {
+			font-size: var(--hlx-fs-2xl, 28px);
+			font-weight: var(--hlx-fw-semibold);
+			color: var(--hlx-text);
+		}
+
+		span { color: var(--hlx-muted); }
+	}
+
+	code {
+		font-size: var(--hlx-fs-sm);
+		overflow-wrap: anywhere;
+	}
+}
+
+// The browser-scan probe frame is appended to <body>, outside .hlx-root.
+.hlx-f-care__probe {
+	position: fixed;
+	left: -10000px;
+	top: 0;
+	width: 1280px;
+	height: 800px;
+	border: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hlx-root .hlx-f-care * {
+		transition: none !important;
+		animation: none !important;
+	}
+}

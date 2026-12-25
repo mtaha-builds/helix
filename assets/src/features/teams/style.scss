@@ -1,0 +1,314 @@
+// Teams feature (team roles, billing, client portal): scoped under .hlx-f-teams, tokens only.
+.hlx-root .hlx-f-teams {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hlx-space-4);
+	min-width: 0;
+
+	.hlx-f-teams__muted {
+		color: var(--hlx-muted);
+	}
+
+	.hlx-f-teams__block {
+		display: block;
+		font-size: var(--hlx-fs-sm);
+	}
+
+	.hlx-f-teams__danger {
+		color: var(--hlx-danger-fg);
+		font-size: var(--hlx-fs-sm);
+	}
+
+	.hlx-f-teams__mono {
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.01em;
+	}
+
+	.hlx-f-teams__big {
+		font-size: var(--hlx-fs-xl, 1.5rem);
+		font-weight: var(--hlx-fw-semibold);
+		font-variant-numeric: tabular-nums;
+		color: var(--hlx-text);
+		margin: 0;
+	}
+
+	.hlx-f-teams__person {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-3);
+		min-width: 0;
+	}
+
+	// Forms.
+	.hlx-f-teams__form {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-4);
+	}
+
+	.hlx-f-teams__row2,
+	.hlx-f-teams__row3 {
+		display: grid;
+		gap: var(--hlx-space-3);
+		grid-template-columns: 1fr;
+
+		@media (min-width: 600px) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	.hlx-f-teams__row3 {
+		@media (min-width: 768px) {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+
+	.hlx-f-teams__checks {
+		display: grid;
+		gap: var(--hlx-space-3);
+		padding-left: var(--hlx-space-4);
+		border-left: 1px solid var(--hlx-border);
+	}
+
+	// Line items.
+	.hlx-f-teams__items {
+		border: 1px solid var(--hlx-border);
+		border-radius: var(--hlx-radius-md);
+		padding: var(--hlx-space-3) var(--hlx-space-4) var(--hlx-space-4);
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--hlx-space-3);
+
+		legend {
+			padding: 0 var(--hlx-space-1);
+			font-weight: var(--hlx-fw-semibold);
+			color: var(--hlx-text);
+		}
+	}
+
+	.hlx-f-teams__item {
+		display: grid;
+		gap: var(--hlx-space-2);
+		align-items: end;
+		grid-template-columns: minmax(0, 1fr) 72px 110px;
+
+		.hlx-f-teams__line-total {
+			grid-column: 1 / 3;
+			font-variant-numeric: tabular-nums;
+			color: var(--hlx-text-2);
+		}
+
+		@media (min-width: 768px) {
+			grid-template-columns: minmax(0, 1fr) 72px 120px 110px 32px;
+
+			.hlx-f-teams__line-total {
+				grid-column: auto;
+				text-align: right;
+				padding-bottom: var(--hlx-space-2);
+			}
+		}
+	}
+
+	.hlx-f-teams__totals {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: var(--hlx-space-1) var(--hlx-space-6);
+		margin: 0 0 0 auto;
+		min-width: min(100%, 280px);
+		font-variant-numeric: tabular-nums;
+
+		dt {
+			color: var(--hlx-text-2);
+		}
+
+		dd {
+			margin: 0;
+			text-align: right;
+		}
+
+		.is-total {
+			font-weight: var(--hlx-fw-semibold);
+			color: var(--hlx-text);
+			border-top: 1px solid var(--hlx-border);
+			padding-top: var(--hlx-space-2);
+		}
+	}
+
+	.hlx-f-teams__payments {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+
+		li {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--hlx-space-3);
+			padding: var(--hlx-space-2) 0;
+			border-bottom: 1px solid var(--hlx-border);
+			font-variant-numeric: tabular-nums;
+		}
+
+		li:last-child {
+			border-bottom: 0;
+		}
+	}
+
+	// Status chips.
+	.hlx-f-teams__chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--hlx-space-2);
+		padding: 0 var(--hlx-space-4) var(--hlx-space-3);
+	}
+
+	.hlx-f-teams__chip {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hlx-space-2);
+		border: 1px solid var(--hlx-border);
+		background: var(--hlx-surface);
+		color: var(--hlx-text-2);
+		border-radius: 999px;
+		padding: var(--hlx-space-1) var(--hlx-space-3);
+		font: inherit;
+		font-size: var(--hlx-fs-sm);
+		cursor: pointer;
+		transition: background-color var(--hlx-dur-fast) var(--hlx-ease), border-color var(--hlx-dur-fast) var(--hlx-ease);
+
+		&:hover {
+			background: var(--hlx-surface-2);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--hlx-accent);
+			outline-offset: 2px;
+		}
+
+		&.is-active {
+			border-color: var(--hlx-accent);
+			background: var(--hlx-accent-soft);
+			color: var(--hlx-accent-text);
+		}
+	}
+
+	.hlx-f-teams__chip-count {
+		font-variant-numeric: tabular-nums;
+		color: var(--hlx-muted);
+	}
+
+	// Team.
+	.hlx-f-teams__roles {
+		display: grid;
+		gap: var(--hlx-space-3);
+		margin: 0;
+
+		div {
+			display: grid;
+			gap: var(--hlx-space-1);
+
+			@media (min-width: 768px) {
+				grid-template-columns: 200px 1fr;
+				align-items: baseline;
+			}
+		}
+
+		dd {
+			margin: 0;
+			color: var(--hlx-text-2);
+		}
+	}
+
+	.hlx-f-teams__pick {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		max-height: 260px;
+		overflow: auto;
+		border: 1px solid var(--hlx-border);
+		border-radius: var(--hlx-radius-md);
+
+		> li.hlx-f-teams__muted {
+			padding: var(--hlx-space-3);
+		}
+	}
+
+	.hlx-f-teams__pick-item {
+		display: flex;
+		align-items: center;
+		gap: var(--hlx-space-3);
+		width: 100%;
+		text-align: left;
+		background: none;
+		border: 0;
+		border-bottom: 1px solid var(--hlx-border);
+		padding: var(--hlx-space-2) var(--hlx-space-3);
+		font: inherit;
+		color: var(--hlx-text);
+		cursor: pointer;
+
+		strong,
+		.hlx-f-teams__muted {
+			display: block;
+		}
+
+		&:hover {
+			background: var(--hlx-surface-2);
+		}
+
+		&:focus-visible {
+			outline: 2px solid var(--hlx-accent);
+			outline-offset: -2px;
+		}
+
+		&.is-selected {
+			background: var(--hlx-accent-soft);
+		}
+	}
+
+	.hlx-f-teams__matrix-wrap {
+		overflow-x: auto;
+	}
+
+	.hlx-f-teams__matrix {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: var(--hlx-fs-sm);
+
+		th,
+		td {
+			padding: var(--hlx-space-2) var(--hlx-space-4);
+			border-top: 1px solid var(--hlx-border);
+			text-align: center;
+			white-space: nowrap;
+		}
+
+		thead th {
+			color: var(--hlx-muted);
+			font-weight: var(--hlx-fw-semibold);
+			border-top: 0;
+		}
+
+		tbody th,
+		thead th:first-child {
+			text-align: left;
+			font-weight: var(--hlx-fw-medium, 500);
+			color: var(--hlx-text);
+		}
+
+		tr.is-default {
+			background: var(--hlx-surface-2);
+		}
+	}
+
+	&.hlx-f-teams__card {
+		gap: var(--hlx-space-2);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hlx-f-teams__chip {
+			transition: none;
+		}
+	}
+}

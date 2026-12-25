@@ -1,0 +1,828 @@
+@use "tokens" as *;
+
+// Motion system (docs/ARCHITECTURE.md, "Motion system").
+//
+// Rules: transform / opacity / stroke-dashoffset only, 150–700 ms for
+// transitions and entrances, ease-out (cubic-bezier(.22, 1, .36, 1)), no
+// layout shift. Hover shadows use a pseudo-element whose opacity changes, so
+// no box-shadow is ever animated. Entrances use the individual `translate` /
+// `scale` properties and `backwards` fill, so they never fight a component's
+// own `transform` (hover lift, button press) and leave nothing behind.
+// Everything is switched off by the one prefers-reduced-motion block at the end.
+
+.hlx-root {
+	--hlx-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+	--hlx-motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+	--hlx-motion-fast: 160ms;
+	--hlx-motion: 320ms;
+	--hlx-motion-slow: 600ms;
+}
+
+// ---------- Keyframes ----------
+@keyframes hlx-reveal {
+	from {
+		opacity: 0;
+		translate: 0 8px;
+	}
+}
+
+@keyframes hlx-reveal-fade {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes hlx-reveal-scale {
+	from {
+		opacity: 0;
+		scale: 0.97;
+	}
+}
+
+@keyframes hlx-page-in {
+	from {
+		opacity: 0;
+		translate: 0 6px;
+	}
+}
+
+@keyframes hlx-fade-from {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes hlx-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes hlx-draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes hlx-pop-in {
+	0% {
+		opacity: 0;
+		transform: scale(0);
+	}
+
+	70% {
+		opacity: 1;
+		transform: scale(1.18);
+	}
+
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes hlx-tick {
+	0% {
+		opacity: 0;
+		transform: scale(0.4) rotate(-25deg);
+	}
+
+	60% {
+		opacity: 1;
+		transform: scale(1.15) rotate(0deg);
+	}
+
+	100% {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@keyframes hlx-ring-burst {
+	0% {
+		opacity: 0.5;
+		transform: scale(0.97);
+	}
+
+	100% {
+		opacity: 0;
+		transform: scale(1.2);
+	}
+}
+
+@keyframes hlx-ecg {
+	from {
+		stroke-dashoffset: 180;
+	}
+
+	to {
+		stroke-dashoffset: -1000;
+	}
+}
+
+// Expanding halo behind an icon tile (scan / banner).
+@keyframes hlx-halo {
+	0% {
+		opacity: 0.5;
+		transform: scale(1);
+	}
+
+	80%,
+	100% {
+		opacity: 0;
+		transform: scale(1.45);
+	}
+}
+
+// Soft breathing glow (opacity only) for running chips.
+@keyframes hlx-breathe {
+	0%,
+	100% {
+		opacity: 0;
+	}
+
+	50% {
+		opacity: 1;
+	}
+}
+
+@keyframes hlx-sev-pulse {
+	0% {
+		opacity: 0.65;
+		transform: scale(1);
+	}
+
+	70%,
+	100% {
+		opacity: 0;
+		transform: scale(1.14, 1.45);
+	}
+}
+
+@keyframes hlx-feed-in {
+	from {
+		opacity: 0;
+		translate: -10px 0;
+	}
+}
+
+@keyframes hlx-progress-in {
+	from {
+		transform: translateX(-100%);
+	}
+}
+
+@keyframes hlx-toast-in {
+	from {
+		opacity: 0;
+		transform: translateX(24px) scale(0.98);
+	}
+}
+
+@keyframes hlx-toast-out {
+	to {
+		opacity: 0;
+		transform: translateX(24px) scale(0.98);
+	}
+}
+
+@keyframes hlx-toast-timer {
+	from {
+		transform: scaleX(1);
+	}
+
+	to {
+		transform: scaleX(0);
+	}
+}
+
+@keyframes hlx-drawer-in {
+	from {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes hlx-drawer-out {
+	to {
+		transform: translateX(100%);
+	}
+}
+
+@keyframes hlx-modal-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px) scale(0.98);
+	}
+}
+
+@keyframes hlx-modal-out {
+	to {
+		opacity: 0;
+		transform: scale(0.98);
+	}
+}
+
+@keyframes hlx-glow-once {
+	0% {
+		opacity: 0;
+	}
+
+	30% {
+		opacity: 1;
+	}
+
+	100% {
+		opacity: 0;
+	}
+}
+
+.hlx-root {
+	// ---------- Reveal ----------
+	.hlx-reveal:not(.hlx-reveal--stagger):not(.is-in),
+	.hlx-reveal--stagger:not(.is-in) > * {
+		opacity: 0;
+	}
+
+	.hlx-reveal.is-in:not(.hlx-reveal--stagger),
+	.hlx-reveal--stagger.is-in > * {
+		animation: hlx-reveal var(--hlx-motion-slow) var(--hlx-motion-ease) backwards;
+		animation-delay: calc(var(--hlx-reveal-delay, 0ms) + var(--hlx-reveal-step, 0ms) * var(--hlx-ri, 0));
+	}
+
+	.hlx-reveal--fade.is-in:not(.hlx-reveal--stagger),
+	.hlx-reveal--fade.hlx-reveal--stagger.is-in > * {
+		animation-name: hlx-reveal-fade;
+	}
+
+	.hlx-reveal--scale.is-in:not(.hlx-reveal--stagger),
+	.hlx-reveal--scale.hlx-reveal--stagger.is-in > * {
+		animation-name: hlx-reveal-scale;
+	}
+
+	// Child index for the stagger; capped so long lists never wait long.
+	@for $i from 1 through 16 {
+		.hlx-reveal--stagger > :nth-child(#{$i}) {
+			--hlx-ri: #{$i - 1};
+		}
+	}
+
+	.hlx-reveal--stagger > :nth-child(n + 17) {
+		--hlx-ri: 16;
+	}
+
+	// ---------- Page transition ----------
+	.hlx-page-transition {
+		animation: hlx-page-in 360ms var(--hlx-motion-ease) backwards;
+	}
+
+	// ---------- Count-up ----------
+	.hlx-countup {
+		display: inline-block;
+		font-variant-numeric: tabular-nums;
+	}
+
+	// ---------- Heartbeat (ECG) ----------
+	.hlx-heartbeat {
+		--hlx-hb: var(--hlx-brand-solid);
+		--hlx-hb-dur: 3.4s;
+		position: relative;
+		width: 100%;
+		overflow: hidden;
+		color: var(--hlx-hb);
+		pointer-events: none;
+		mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+		-webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+
+		svg {
+			display: block;
+			overflow: visible;
+		}
+
+		path {
+			fill: none;
+			stroke: currentColor;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+	}
+
+	.hlx-heartbeat__base {
+		stroke-width: 1.5;
+		opacity: 0.3;
+	}
+
+	.hlx-heartbeat__glow,
+	.hlx-heartbeat__trace {
+		stroke-dasharray: 180 1000;
+		stroke-dashoffset: 180;
+		animation: hlx-ecg var(--hlx-hb-dur) linear infinite;
+	}
+
+	.hlx-heartbeat__glow {
+		stroke-width: 7;
+		opacity: 0.2;
+	}
+
+	.hlx-heartbeat__trace {
+		stroke-width: 2.2;
+	}
+
+	.hlx-heartbeat--active {
+		--hlx-hb-dur: 1.6s;
+	}
+
+	.hlx-heartbeat--flat {
+		--hlx-hb-dur: 5s;
+
+		.hlx-heartbeat__base {
+			opacity: 0.22;
+		}
+
+		.hlx-heartbeat__trace {
+			opacity: 0.55;
+		}
+	}
+
+	@each $tone in $hlx-tones {
+		.hlx-heartbeat--#{$tone} {
+			--hlx-hb: var(--hlx-#{$tone}-solid);
+		}
+	}
+
+	// On the dark hero gradient use brighter strokes (both themes).
+	.hlx-hero .hlx-heartbeat,
+	.hlx-page-header .hlx-heartbeat {
+		&--brand {
+			--hlx-hb: #a5b4fc;
+		}
+
+		&--success {
+			--hlx-hb: #34d399;
+		}
+
+		&--warning {
+			--hlx-hb: #fbbf24;
+		}
+
+		&--orange {
+			--hlx-hb: #fb923c;
+		}
+
+		&--danger {
+			--hlx-hb: #f87171;
+		}
+
+		&--info {
+			--hlx-hb: #93c5fd;
+		}
+
+		&--neutral {
+			--hlx-hb: #cbd5e1;
+		}
+
+		&--violet {
+			--hlx-hb: #d8b4fe;
+		}
+	}
+
+	.hlx-hero__pulse {
+		max-width: 560px;
+		margin-top: 2px;
+	}
+
+	// ---------- Chart draw-in (TrendChart, Sparkline) ----------
+	.hlx-draw__line {
+		stroke-dasharray: 1 2;
+	}
+
+	.hlx-draw:not(.is-in) .hlx-draw__line,
+	.hlx-draw:not(.is-in) .hlx-draw__area,
+	.hlx-draw:not(.is-in) .hlx-draw__dot {
+		opacity: 0;
+	}
+
+	.hlx-draw.is-in .hlx-draw__line {
+		animation: hlx-draw 700ms var(--hlx-motion-ease) backwards;
+	}
+
+	.hlx-draw.is-in .hlx-draw__area {
+		animation: hlx-fade-from 600ms ease-out 200ms backwards;
+	}
+
+	.hlx-draw__dot {
+		transform-box: fill-box;
+		transform-origin: center;
+	}
+
+	.hlx-draw.is-in .hlx-draw__dot {
+		animation: hlx-pop-in 320ms var(--hlx-motion-ease) backwards;
+		animation-delay: calc(var(--hlx-t, 1) * 560ms + 80ms);
+	}
+
+	// ---------- Donut ----------
+	.hlx-donut__arcs {
+		transform-box: view-box;
+		transform-origin: 50% 50%;
+	}
+
+	.hlx-donut.is-in .hlx-donut__arcs {
+		animation: hlx-donut-turn 700ms var(--hlx-motion-ease) backwards;
+	}
+
+	// ---------- Bar list ----------
+	.hlx-barlist.is-in .hlx-barlist__fill {
+		transform: none;
+	}
+
+	// ---------- Progress ----------
+	.hlx-progress__fill {
+		animation: hlx-progress-in 700ms var(--hlx-motion-ease) backwards;
+	}
+
+	.hlx-progress.is-active .hlx-progress__fill::after {
+		animation-timing-function: var(--hlx-ease-in-out);
+	}
+
+	// ---------- Health ring ----------
+	.hlx-ring {
+		--hlx-ring-glow: #818cf8;
+	}
+
+	.hlx-ring--success {
+		--hlx-ring-glow: #34d399;
+	}
+
+	.hlx-ring--warning {
+		--hlx-ring-glow: #fbbf24;
+	}
+
+	.hlx-ring--orange {
+		--hlx-ring-glow: #fb923c;
+	}
+
+	.hlx-ring--danger {
+		--hlx-ring-glow: #f87171;
+	}
+
+	.hlx-ring__burst {
+		position: absolute;
+		inset: 0;
+		border-radius: 50%;
+		border: var(--hlx-ring-stroke, 14px) solid var(--hlx-ring-glow);
+		opacity: 0;
+		pointer-events: none;
+		animation: hlx-ring-burst 700ms var(--hlx-motion-ease) both;
+	}
+
+	// ---------- Cards: hover lift with a shadow layer (opacity only) ----------
+	.hlx-card--interactive::after,
+	.hlx-cat-card::after {
+		content: "";
+		position: absolute;
+		inset: -1px;
+		border-radius: inherit;
+		box-shadow: var(--hlx-shadow-lg);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity var(--hlx-motion) var(--hlx-motion-ease);
+	}
+
+	.hlx-card--interactive:hover::after,
+	.hlx-card--interactive:focus-visible::after,
+	.hlx-cat-card:hover::after {
+		opacity: 1;
+	}
+
+	.hlx-card--interactive,
+	.hlx-cat-card {
+		transition: transform var(--hlx-motion) var(--hlx-motion-ease), border-color var(--hlx-dur) var(--hlx-ease);
+	}
+
+	// ---------- Buttons ----------
+	.hlx-btn:active:not(:disabled) {
+		transition-duration: 90ms;
+	}
+
+	// ---------- Tabs: sliding indicator ----------
+	// Physical position (offsetLeft/Top) is set inline, together with
+	// left/top 0, so the RTL build does not mirror it.
+	.hlx-tabs__indicator {
+		position: absolute;
+		z-index: 0;
+		border-radius: 10px;
+		background: var(--hlx-surface);
+		box-shadow: var(--hlx-shadow-sm);
+		pointer-events: none;
+	}
+
+	.hlx-tabs__list.is-ready .hlx-tabs__indicator {
+		transition: transform 280ms var(--hlx-motion-ease), width 280ms var(--hlx-motion-ease), height 280ms var(--hlx-motion-ease);
+	}
+
+	.hlx-tabs__list.has-indicator .hlx-tabs__tab.is-selected {
+		background: transparent;
+		box-shadow: none;
+	}
+
+	.hlx-tabs__tab {
+		transition: color var(--hlx-dur) var(--hlx-ease);
+	}
+
+	// ---------- Scan experience ----------
+	.hlx-scan__ecg {
+		flex: 1;
+		min-width: 80px;
+		max-width: 380px;
+		margin: 0 8px;
+	}
+
+	.hlx-scan--compact .hlx-scan__ecg {
+		max-width: 220px;
+	}
+
+	@media (max-width: 600px) {
+		.hlx-scan__ecg {
+			display: none;
+		}
+	}
+
+	.hlx-scan__pulse {
+		isolation: isolate;
+	}
+
+	.hlx-scan__pulse::after,
+	.hlx-banner__icon::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		background: var(--hlx-brand);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.hlx-scan.is-running .hlx-scan__pulse::after,
+	.hlx-banner__icon::after {
+		animation: hlx-halo 1.8s var(--hlx-motion-ease) infinite;
+	}
+
+	.hlx-banner__icon {
+		isolation: isolate;
+	}
+
+	.hlx-scan__pulse-icon {
+		animation: hlx-tick 360ms var(--hlx-motion-ease) backwards;
+	}
+
+	.hlx-chip--running::after {
+		content: "";
+		position: absolute;
+		inset: -1px;
+		border-radius: inherit;
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--hlx-accent) 25%, transparent);
+		opacity: 0;
+		pointer-events: none;
+		animation: hlx-breathe 1.6s ease-in-out infinite;
+	}
+
+	.hlx-chip__icon {
+		display: inline-flex;
+	}
+
+	.hlx-chip__icon.is-ticked {
+		animation: hlx-tick 380ms var(--hlx-motion-ease) backwards;
+	}
+
+	.hlx-feed__item {
+		animation: hlx-feed-in 360ms var(--hlx-motion-ease) backwards;
+	}
+
+	// Completion moment: one soft success glow across the summary card.
+	.hlx-scan-summary.is-complete {
+		isolation: isolate;
+	}
+
+	.hlx-scan-summary.is-complete::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		background: radial-gradient(circle at 14% 50%, rgba(52, 211, 153, 0.2), transparent 62%);
+		opacity: 0;
+		pointer-events: none;
+		animation: hlx-glow-once 1400ms ease-out 250ms both;
+	}
+
+	// ---------- Severity: slow pulse ring for open critical issues ----------
+	.hlx-sev.is-pulsing {
+		position: relative;
+	}
+
+	.hlx-sev.is-pulsing::after {
+		content: "";
+		position: absolute;
+		inset: -1px;
+		border-radius: inherit;
+		border: 1.5px solid var(--hlx-danger-solid);
+		opacity: 0;
+		pointer-events: none;
+		animation: hlx-sev-pulse 2.8s var(--hlx-motion-ease) infinite;
+	}
+
+	// ---------- Copy button morph ----------
+	.hlx-code__copy {
+		transition: background var(--hlx-motion-fast), border-color var(--hlx-motion-fast), color var(--hlx-motion-fast), transform 140ms var(--hlx-ease);
+
+		&:active {
+			transform: scale(0.96);
+		}
+
+		&.is-copied {
+			color: #6ee7b7;
+			border-color: rgba(52, 211, 153, 0.55);
+			background: rgba(52, 211, 153, 0.12);
+		}
+
+		&.is-failed {
+			color: #fca5a5;
+			border-color: rgba(248, 113, 113, 0.55);
+		}
+
+		&.is-copied .hlx-code__copy-icon {
+			animation: hlx-tick 320ms var(--hlx-motion-ease) backwards;
+		}
+
+		&.is-copied .hlx-code__copy-label,
+		&.is-failed .hlx-code__copy-label {
+			animation: hlx-fade-from 200ms ease-out backwards;
+		}
+	}
+
+	// ---------- Skeleton ----------
+	.hlx-skeleton::after {
+		transform: translateX(-100%);
+		animation-duration: 1.6s;
+		animation-timing-function: var(--hlx-ease-in-out);
+	}
+}
+
+@keyframes hlx-donut-turn {
+	from {
+		transform: rotate(-50deg);
+	}
+}
+
+// ---------- Overlays (portal) ----------
+.hlx-root {
+	.hlx-overlay {
+		animation: hlx-fade-from 200ms ease-out backwards;
+	}
+
+	.hlx-overlay.is-closing {
+		animation: hlx-fade-out 200ms var(--hlx-motion-ease-in) forwards;
+		pointer-events: none;
+	}
+
+	.hlx-drawer {
+		animation: hlx-drawer-in 320ms var(--hlx-motion-ease) backwards;
+	}
+
+	.hlx-overlay.is-closing .hlx-drawer {
+		animation: hlx-drawer-out 220ms var(--hlx-motion-ease-in) forwards;
+	}
+
+	.hlx-modal {
+		animation: hlx-modal-in 240ms var(--hlx-motion-ease) backwards;
+	}
+
+	.hlx-overlay.is-closing .hlx-modal {
+		animation: hlx-modal-out 180ms var(--hlx-motion-ease-in) forwards;
+	}
+
+	.hlx-toast {
+		position: relative;
+		overflow: hidden;
+		animation: hlx-toast-in 320ms var(--hlx-motion-ease) backwards;
+
+		&.is-leaving {
+			animation: hlx-toast-out 200ms var(--hlx-motion-ease-in) forwards;
+			pointer-events: none;
+		}
+	}
+
+	.hlx-toast__timer {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		height: 2px;
+		background: var(--hlx-brand);
+		opacity: 0.55;
+		transform-origin: left center;
+		animation-name: hlx-toast-timer;
+		animation-timing-function: linear;
+		animation-fill-mode: forwards;
+	}
+
+	.hlx-toast--success .hlx-toast__timer {
+		background: var(--hlx-success-solid);
+	}
+
+	.hlx-toast--error .hlx-toast__timer {
+		background: var(--hlx-danger-solid);
+	}
+
+	.hlx-toast--warning .hlx-toast__timer {
+		background: var(--hlx-warning-solid);
+	}
+}
+
+// Right-to-left: build/index-rtl.css (generated by rtlcss and loaded by
+// Admin\Assets with 'rtl' => 'replace') mirrors translateX, transform-origin
+// and the slide directions automatically, so no [dir] overrides are needed.
+
+// ---------- Print: never print hidden content ----------
+@media print {
+	.hlx-root .hlx-reveal,
+	.hlx-root .hlx-reveal--stagger > *,
+	.hlx-root .hlx-draw .hlx-draw__line,
+	.hlx-root .hlx-draw .hlx-draw__area,
+	.hlx-root .hlx-draw .hlx-draw__dot {
+		opacity: 1 !important;
+		animation: none !important;
+	}
+}
+
+// ---------- The one reduced-motion block: final state, instantly ----------
+@media (prefers-reduced-motion: reduce) {
+	.hlx-root *,
+	.hlx-root *::before,
+	.hlx-root *::after {
+		animation-duration: 0.001ms !important;
+		animation-iteration-count: 1 !important;
+		animation-delay: 0ms !important;
+		transition-duration: 0.001ms !important;
+		transition-delay: 0ms !important;
+		scroll-behavior: auto !important;
+	}
+
+	// Ambient loops and decorative pulses are removed altogether.
+	.hlx-root .hlx-spinner {
+		animation: none !important;
+		border-right-color: currentColor;
+		opacity: 0.6;
+	}
+
+	.hlx-root .hlx-aurora__blob {
+		animation: none !important;
+	}
+
+	.hlx-root .hlx-progress.is-active .hlx-progress__fill::after,
+	.hlx-root .hlx-skeleton::after,
+	.hlx-root .hlx-chip--running::after,
+	.hlx-root .hlx-scan__pulse::after,
+	.hlx-root .hlx-banner__icon::after,
+	.hlx-root .hlx-sev.is-pulsing::after,
+	.hlx-root .hlx-scan-summary.is-complete::after,
+	.hlx-root .hlx-ring__burst,
+	.hlx-root .hlx-toast__timer,
+	.hlx-root .hlx-heartbeat__glow,
+	.hlx-root .hlx-heartbeat__trace {
+		animation: none !important;
+		display: none !important;
+	}
+
+	// Static ECG line instead of the moving trace.
+	.hlx-root .hlx-heartbeat__base {
+		opacity: 0.85;
+	}
+
+	// Never leave content waiting for an entrance.
+	.hlx-root .hlx-reveal:not(.hlx-reveal--stagger):not(.is-in),
+	.hlx-root .hlx-reveal--stagger:not(.is-in) > *,
+	.hlx-root .hlx-draw:not(.is-in) .hlx-draw__line,
+	.hlx-root .hlx-draw:not(.is-in) .hlx-draw__area,
+	.hlx-root .hlx-draw:not(.is-in) .hlx-draw__dot {
+		opacity: 1;
+	}
+
+	.hlx-root .hlx-draw__line {
+		stroke-dasharray: none;
+	}
+
+	.hlx-root .hlx-barlist__fill {
+		transform: none;
+	}
+
+	// No hover lift (position changes are motion too).
+	.hlx-root .hlx-card--interactive:hover,
+	.hlx-root .hlx-cat-card:hover {
+		transform: none;
+	}
+}

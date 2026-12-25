@@ -1,0 +1,107 @@
+// Monitoring & Alerts. Page-local; scoped under .hlx-root.
+
+.hlx-root {
+	.hlx-mon-hero {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 18px;
+		align-items: center;
+		overflow: hidden;
+
+		@media (min-width: 782px) {
+			grid-template-columns: 240px minmax(0, 1fr);
+		}
+
+		&.is-on {
+			border-color: var(--hlx-success-solid);
+		}
+
+		&__pulse {
+			padding: 10px 12px;
+			border-radius: var(--hlx-radius-md);
+			background: var(--hlx-surface-2);
+			border: 1px solid var(--hlx-border);
+		}
+
+		&__main {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+		}
+	}
+
+	.hlx-mon-schedule {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 10px 14px;
+		padding: 14px;
+		border-radius: var(--hlx-radius-md);
+		border: 1px solid var(--hlx-border);
+		background: var(--hlx-surface-2);
+		transition: border-color var(--hlx-dur) var(--hlx-ease), background var(--hlx-dur) var(--hlx-ease);
+
+		&.is-on {
+			border-color: var(--hlx-brand);
+			background: var(--hlx-brand-soft);
+		}
+
+		&__icon {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 34px;
+			height: 34px;
+			border-radius: 10px;
+			background: var(--hlx-surface);
+			color: var(--hlx-brand-text);
+		}
+
+		&__next {
+			grid-column: 2;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			align-items: baseline;
+			font-size: var(--hlx-fs-sm);
+			color: var(--hlx-text);
+		}
+
+		&__next-label {
+			font-size: 11px;
+			font-weight: 700;
+			text-transform: none;
+			letter-spacing: 0;
+			color: var(--hlx-muted);
+		}
+	}
+
+	.hlx-mon-hint {
+		margin: 0;
+		font-size: var(--hlx-fs-sm);
+	}
+
+	.hlx-mon-table {
+		overflow: hidden;
+
+		&__head {
+			padding: 18px 20px 0;
+		}
+
+		&__foot {
+			padding: 12px 20px 16px;
+			border-top: 1px solid var(--hlx-border);
+		}
+
+		&__msg {
+			margin: 0 20px 20px;
+		}
+	}
+
+	.hlx-mon-msg {
+		display: inline-block;
+		max-width: 520px;
+		overflow-wrap: anywhere;
+		font-size: var(--hlx-fs-sm);
+	}
+}

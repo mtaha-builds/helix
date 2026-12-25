@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="t d">
+	<title id="t">Helix — Site care for WordPress</title>
+	<desc id="d">The Helix double-helix mark next to the product name and tagline.</desc>
+	<rect width="1280" height="320" fill="#F7F8F9"/>
+	<rect x="0.5" y="0.5" width="1279" height="319" fill="none" stroke="#E2E5E8"/>
+	<g transform="translate(120 104)" fill="none" stroke="#0E7C86" stroke-width="6" stroke-linecap="round">
+		<path d="M24 0 C 24 28, 88 28, 88 56 S 24 84, 24 112"/>
+		<path d="M88 0 C 88 28, 24 28, 24 56 S 88 84, 88 112" stroke-opacity="0.45"/>
+		<path d="M36 14 H76 M36 98 H76" stroke-width="4"/>
+		<path d="M40 42 H72 M40 70 H72" stroke-width="4" stroke-opacity="0.6"/>
+	</g>
+	<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+		<text x="264" y="150" font-size="64" font-weight="600" fill="#15191D" letter-spacing="-1">Helix</text>
+		<text x="264" y="196" font-size="28" font-weight="500" fill="#3C444C">Site care for WordPress</text>
+		<text x="264" y="236" font-size="20" fill="#5E6872">Diagnostics, a health grade, security, performance, SEO and accessibility in one dashboard.</text>
+	</g>
+</svg>
