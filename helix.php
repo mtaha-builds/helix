@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Helix
- * Plugin URI:        https://github.com/mtaha-builds/wp-support-snapshot
+ * Plugin URI:        https://github.com/mtaha-builds/helix
  * Description:       Site care for WordPress: diagnostics, health rating, security, performance, SEO, accessibility, content and maintenance tools in one read-only-by-default dashboard.
  * Version:           2.0.0
  * Requires at least: 6.2

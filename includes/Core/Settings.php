@@ -33,7 +33,7 @@ final class Settings {
 	 */
 	public static function schema() {
 		return array(
-			'external_checks'          => array( 'bool', true ),
+			'external_checks'          => array( 'bool', false ),
 			'capture_php_errors'       => array( 'bool', false ),
 			'capture_js_errors'        => array( 'bool', false ),
 			'log_max_mb'               => array( 'int', 5, array( 1, 100 ) ),
