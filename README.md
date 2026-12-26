@@ -4,7 +4,7 @@
 <img alt="WordPress 6.2+" src="https://img.shields.io/badge/WordPress-6.2%2B-3c444c">
 <img alt="PHP 7.4+" src="https://img.shields.io/badge/PHP-7.4%2B-3c444c">
 <img alt="License GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-3c444c">
-<img alt="Free, early access" src="https://img.shields.io/badge/Free and open source-0e7c86">
+<img alt="Free and open source" src="https://img.shields.io/badge/Free%20and%20open%20source-0e7c86">
 </p>
 
 **Helix is site care for WordPress.** It inspects a site, explains what it finds in plain language,
@@ -349,8 +349,9 @@ By default your data is kept. Turn on **Delete data on uninstall** in Settings t
 
 Helix is free and open source. All features included in the project are available to everyone without subscriptions, licence keys, paid feature restrictions, usage quotas or time-limited trials.
 
-Development continues openly, and the roadmap reflects planned improvements rather than paid feature tiers.. Planned work:
+Development continues openly, and the roadmap reflects planned improvements rather than paid feature tiers.
 
+Planned work:
 - French translation of the interface and the fix guides
 - A settings panel for every feature
 - Screenshot comparison after updates
