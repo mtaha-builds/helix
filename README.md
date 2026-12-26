@@ -350,8 +350,9 @@ By default your data is kept. Turn on **Delete data on uninstall** in Settings t
 
 ## Roadmap
 
-Helix is **free during early access**, including the features marked *early access*. A Pro edition
-may come later; there are no dates. Planned work:
+Helix is free and open source. All features included in the project are available to everyone without subscriptions, licence keys, paid feature restrictions, usage quotas or time-limited trials.
+
+Development continues openly, and the roadmap reflects planned improvements rather than paid feature tiers.. Planned work:
 
 - French translation of the interface and the fix guides
 - A settings panel for every feature
