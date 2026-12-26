@@ -213,35 +213,34 @@ certificate.
 
 ## Privacy and data
 
-**What Helix stores.** Everything stays in your own database, in `{prefix}hlx_*` tables and
-`helix_*` options:
+**What Helix stores.** Helix stores its operational data on your own WordPress installation, primarily in `{prefix}hlx_*` database tables and `helix_*` options:
 
-- Scan results, issues, snapshots, rating history, audit results, notifications and the timeline
-  of changes.
-- Backups made before an update or cleanup, in `wp-content/uploads/helix-*` (folders with deny rules for Apache and IIS, blocking direct
-  web access).
-- If Web Vitals is on: aggregated timings per page and device type. **No IP addresses and no user
-  agents are stored.** Raw samples are rolled up and purged daily.
-- Log excerpts and exports are redacted: passwords, keys and tokens are masked, and so are email
-  addresses by default.
+- Scan results, issues, snapshots, rating history, audit results, notifications and the timeline of changes.
+- Backups created before updates or cleanup, stored in `wp-content/uploads/helix-*` (with access-denial rules for Apache and IIS to help prevent direct web access).
+- If Web Vitals is enabled: aggregated timings per page and device type. No IP addresses or user agents are intentionally stored in these aggregated records. Raw samples are rolled up and purged periodically.
+- Log excerpts and exports are redacted: passwords, keys and tokens are masked, and email addresses are redacted by default.
 
-**External services.** Helix contacts other servers only for the features below. Each one can be
-turned off.
+**External services.** Helix may contact third-party services or external destinations when you enable or use features that require them.
 
 | Service | Used for | When | How to turn it off |
 | --- | --- | --- | --- |
-| api.wordpress.org, downloads.wordpress.org | Core version check, core and plugin checksums, plugin directory status | During a scan, while **External checks** is on (default on) | Settings › External checks |
-| WPVulnerability.net | Known vulnerabilities for the installed versions (only slugs and version numbers are sent) | During a scan, while **External checks** is on | Settings › External checks |
-| Sites your content links to | Checking whether external links still work | Only when you run a link check | Don't run the link check, or limit it to internal links |
-| Webhook URLs you add | Event notifications to Slack, Teams, Discord or your own endpoint | Only for webhooks you create | Remove the webhook |
-| Your other Helix sites | Hub summaries, signed with a per-site key | Only after you pair sites | Remove the site from the Hub |
+| api.wordpress.org, downloads.wordpress.org | Core version information, core and plugin checksums, plugin directory status | During a scan, while **External checks** is enabled | Settings › External checks |
+| WPVulnerability.net | Known vulnerabilities for installed software versions (plugin and theme slugs and version numbers may be sent) | During a scan, while **External checks** is enabled | Settings › External checks |
+| Sites your content links to | Checking whether external links still work | Only when you run an external link check | Don't run the link check, or limit it to internal links |
+| Google PageSpeed Insights | Page performance analysis | When you request a PageSpeed analysis | Disable or stop using the integration |
+| Google Search Console | Search performance and indexing information | After connecting Google and requesting Search Console data | Disconnect the Google account |
+| UptimeRobot | Optional uptime monitoring | When you configure and use the integration | Disable or remove the integration |
+| Twilio | Optional SMS notifications | When you configure and use SMS notifications | Disable SMS notifications or remove the configuration |
+| S3-compatible storage providers | Uploading backups to remote storage | When you configure and run remote backups | Remove the remote storage configuration |
+| FTP/FTPS servers | Transferring backups to a configured server | When you configure and run remote backups | Remove the FTP/FTPS configuration |
+| Webhook URLs you add | Event notifications to Slack, Teams, Discord or your own endpoint | Only for webhook events you configure | Remove the webhook |
+| Your other Helix sites | Hub summaries, signed with a per-site key | Only after you pair sites and use Hub features | Remove or unpair the site from the Hub |
 
-Helix **never** sends site data to an AI service. Ask Helix, the client summary and the content
-signals are built-in rules that run on your server.
+Third-party services may receive information required to perform the requested feature. The information transmitted depends on the integration and your configuration. Each provider handles information under its own privacy policy and terms.
 
-When you uninstall Helix, its data is removed only if **Delete data on uninstall** is turned on in
-Settings.
+Helix **does not send site data to an external AI service** for Ask Helix, client summaries or content signals. These features use built-in rules and knowledge that run on your server.
 
+When you uninstall Helix, its data is removed only if **Delete data on uninstall** is enabled in Settings. Otherwise, stored data may remain in your database and uploads directory.
 ## Managed hosting (WordPress.com)
 
 Helix is built to run on managed hosts such as WordPress.com Business (Atomic):
