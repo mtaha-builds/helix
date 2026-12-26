@@ -281,7 +281,7 @@ Helix is built to run on managed hosts such as WordPress.com Business (Atomic):
 **From source**
 
 ```bash
-git clone https://github.com/mtaha-builds/wp-support-snapshot.git helix
+git clone https://github.com/mtaha-builds/helix.git
 cd helix
 npm ci
 npm run build
