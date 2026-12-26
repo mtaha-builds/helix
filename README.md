@@ -335,9 +335,8 @@ on your server. Words such as "possible" and "estimated" say how sure a finding 
 **Does Helix include a firewall and malware scanner?**
 Yes. The optional Shield feature provides an application-level firewall with a log-only mode, login protection, two-factor authentication and CAPTCHA. The malware scanner checks WordPress and plugin files against official copies and looks for known malicious patterns in files and the database. It can quarantine suspicious files or restore files from official sources, with reversible actions. Malware detection is pattern-based and cannot guarantee that a site is free of malware. These protections are optional and should be reviewed before activation.
 
-**Can it tell me when my site is down?**
-A plugin cannot report its own outage. Use an external uptime monitor. Helix can send its own
-events to the same channel through a webhook.
+**Can Helix monitor whether my site is online?**
+Yes. The optional Hub-based uptime monitoring feature allows one Helix site to check the availability of other paired Helix sites. Monitoring can run at configured intervals. You can also connect UptimeRobot and configure SMS notifications through your own Twilio account. A site cannot independently report its own complete outage, so monitoring should run from another site or external service.
 
 **Does it work on multisite?**
 Helix runs per site. Network-wide features are not available yet.
