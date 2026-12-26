@@ -65,6 +65,21 @@ Answers and fix guides from your own site data and a built-in knowledge base of 
 * Webhooks to Slack, Microsoft Teams, Discord or any URL.
 * Hub: one of your own sites shows the grade, issues and updates of your other Helix sites.
 
+= Optional site-care toolkit =
+
+* Backups and restore, with support for local storage and configured remote storage providers.
+* Hub-based uptime monitoring: one paired Helix site can monitor the availability of other paired sites at configured intervals.
+* Optional UptimeRobot integration and SMS notifications through your own Twilio account.
+* Shield: application-level firewall with log-only mode, login protection, two-factor authentication and CAPTCHA.
+* Malware scanning that checks WordPress and plugin files against official copies and looks for known malicious patterns in files and the database. Suspicious files can be quarantined or restored from official sources.
+* Staging site tools and speed optimisation tools.
+* PageSpeed history and visual checks.
+* Team roles, billing and client portal tools. Helix does not process payments; you configure your own payment provider or payment link.
+* Google Search Console integration, redirects and schema tools.
+* Accessibility fixes, a writing helper, support desk and cookie consent tools.
+
+These features are optional. Review their settings and effects before enabling them.
+
 = WordPress.com and other managed hosts =
 
 Helix detects WordPress.com (Atomic). Checks for things the host manages become informational, XML-RPC is never offered for disabling while Jetpack is active, and loopback requests bypass the edge cache. Nothing is loaded on public pages unless Web Vitals is turned on.
@@ -73,7 +88,9 @@ Helix detects WordPress.com (Atomic). Checks for things the host manages become 
 
 `wp helix scan`, `wp helix score`, `wp helix issues`, `wp helix report`, `wp helix snapshot`, `wp helix vulnerabilities` and `wp helix hub list|add|remove|refresh|code`.
 
-Helix is free during early access. It started as WP Support Snapshot by Muhammad Taha.
+Helix is free and open source. All features included in the project are available to everyone without subscriptions, licence keys, paid feature restrictions, usage quotas or time-limited trials.
+
+It started as WP Support Snapshot by Muhammad Taha.
 
 == Installation ==
 
@@ -97,7 +114,11 @@ No external AI. Ask Helix, the client summary and the content signals are built-
 
 = Is it a firewall or a malware scanner? =
 
-No. Helix checks configuration, known vulnerabilities and file changes. It does not block traffic or remove malware.
+Yes. The optional Shield feature provides an application-level firewall with a log-only mode, login protection, two-factor authentication and CAPTCHA. The malware scanner checks WordPress and plugin files against official copies and looks for known malicious patterns in files and the database. It can quarantine suspicious files or restore files from official sources, with reversible actions. Malware detection is pattern-based and cannot guarantee that a site is free of malware. These protections are optional and should be reviewed before activation.
+
+= Can Helix monitor whether my site is online? =
+
+Yes. The optional Hub-based uptime monitoring feature allows one Helix site to check the availability of other paired Helix sites. Monitoring can run at configured intervals. You can also connect UptimeRobot and configure SMS notifications through your own Twilio account. A site cannot independently report its own complete outage, so monitoring should run from another site or external service.
 
 = How is the Helix Score calculated? =
 
@@ -134,7 +155,7 @@ Helix does not send site data to any AI service.
 
 == Third-party services ==
 
-Helix uses the services below only for the features named. They can be turned off.
+The following external services are used by the corresponding features:
 
 * WordPress.org (api.wordpress.org, downloads.wordpress.org): core version check, core and plugin checksums, plugin directory status. Used during scans while the "External checks" setting is on (default on). Terms: https://wordpress.org/about/privacy/
 * WPVulnerability.net (www.wpvulnerability.net): known vulnerabilities for installed core, plugin and theme versions. Only slugs and version numbers are sent. Used during scans while "External checks" is on. Terms and about: https://www.wpvulnerability.net/
@@ -154,7 +175,7 @@ Helix uses the services below only for the features named. They can be turned of
 * New: SEO, accessibility and content audits; broken link checker.
 * New: Ask Helix with built-in guides (no external AI).
 * Early access: profiler, Web Vitals, agency reports, white label, webhooks, Hub.
-* Early access site care toolkit (all off by default): backups and restore, uptime, Shield firewall and two-factor sign-in, malware scan, staging site, speed toolkit, PageSpeed history and visual check, team roles, billing and client portal, Search Console, redirects and schema, accessibility fixes, writing helper, support desk and cookie consent.
+* Optional site-care toolkit: backups and restore, uptime monitoring, Shield firewall and two-factor sign-in, malware scanning, staging, speed tools, PageSpeed history and visual checks, team roles, billing and client portal, Search Console, redirects and schema, accessibility fixes, writing helper, support desk and cookie consent.
 * WordPress.com (Atomic) aware.
 * WP-CLI commands.
 
