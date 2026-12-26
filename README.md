@@ -4,7 +4,7 @@
 <img alt="WordPress 6.2+" src="https://img.shields.io/badge/WordPress-6.2%2B-3c444c">
 <img alt="PHP 7.4+" src="https://img.shields.io/badge/PHP-7.4%2B-3c444c">
 <img alt="License GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-3c444c">
-<img alt="Free, early access" src="https://img.shields.io/badge/free-early%20access-0e7c86">
+<img alt="Free, early access" src="https://img.shields.io/badge/Free and open source-0e7c86">
 </p>
 
 **Helix is site care for WordPress.** It inspects a site, explains what it finds in plain language,
