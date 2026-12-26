@@ -155,13 +155,23 @@ Helix does not send site data to any AI service.
 
 == Third-party services ==
 
-The following external services are used by the corresponding features:
+Helix contacts external services only when the relevant feature is enabled or requested:
 
-* WordPress.org (api.wordpress.org, downloads.wordpress.org): core version check, core and plugin checksums, plugin directory status. Used during scans while the "External checks" setting is on (default on). Terms: https://wordpress.org/about/privacy/
-* WPVulnerability.net (www.wpvulnerability.net): known vulnerabilities for installed core, plugin and theme versions. Only slugs and version numbers are sent. Used during scans while "External checks" is on. Terms and about: https://www.wpvulnerability.net/
-* Webhook endpoints you add (for example Slack, Microsoft Teams, Discord): event notifications, only for webhooks you create. Terms: https://slack.com/terms-of-service , https://www.microsoft.com/servicesagreement , https://discord.com/terms
-* Sites linked from your content: the broken link check requests external URLs only when you run it.
-* Your other Helix sites: Hub summaries, only after you pair sites.
+* WordPress.org (api.wordpress.org, downloads.wordpress.org): core version information, checksums and plugin directory status. Used during scans only when External checks is enabled. Privacy: https://wordpress.org/about/privacy/
+* WPVulnerability.net: vulnerability information for installed software. Plugin and theme slugs and version numbers may be sent. Used only when External checks is enabled. Privacy: https://www.wpvulnerability.net/
+* Google PageSpeed Insights: page performance analysis, when you request an analysis. Privacy: https://policies.google.com/privacy
+* Google Search Console: search performance and indexing information, after you connect your Google account and request the data. Privacy: https://policies.google.com/privacy
+* UptimeRobot: optional uptime monitoring, when configured with your API key. Privacy: https://uptimerobot.com/privacyPolicy/
+* Twilio: optional SMS notifications, when configured with your Twilio account credentials and sender number. Privacy: https://www.twilio.com/legal/privacy
+* S3-compatible storage providers (including AWS S3, Backblaze B2, Wasabi, Cloudflare R2, DigitalOcean Spaces and MinIO): optional remote backup storage, when configured. The provider's own privacy policy applies.
+* FTP/FTPS servers: optional remote backup transfers, only to servers you configure.
+* Webhook endpoints you add (such as Slack, Microsoft Teams or Discord): event notifications, only for webhooks you configure. Provider terms: https://slack.com/terms-of-service ; https://www.microsoft.com/servicesagreement ; https://discord.com/terms
+* External websites linked from your content: contacted only when you run the broken-link checker.
+* Your other Helix sites: Hub summaries, only after you pair sites and use Hub features.
+
+The information transmitted depends on the feature and your configuration. Third-party providers process information under their own privacy policies and terms.
+
+Helix does not send site data to an external AI service.
 
 == Changelog ==
 
