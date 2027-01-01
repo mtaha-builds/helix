@@ -68,10 +68,12 @@ class Integrity {
 	 * @return array
 	 */
 	public static function roots() {
+		// WPMU_PLUGIN_DIR is always defined in core, so do not synthesize a
+		// wp-content-relative fallback that may not match a non-default install.
 		$roots = array(
 			'plugins'    => WP_PLUGIN_DIR,
 			'themes'     => get_theme_root(),
-			'mu-plugins' => defined( 'WPMU_PLUGIN_DIR' ) ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins',
+			'mu-plugins' => WPMU_PLUGIN_DIR,
 		);
 		if ( ! empty( Feature::config()['scan_uploads'] ) ) {
 			$up = wp_upload_dir( null, false );

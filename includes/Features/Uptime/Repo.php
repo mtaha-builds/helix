@@ -266,7 +266,7 @@ final class Repo {
 		$in = self::sources_in( $sources );
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT * FROM ' . self::t( 'monitors' ) . " WHERE enabled = 1 AND source IN (" . $in . ") AND ( next_check_at IS NULL OR next_check_at <= %s ) ORDER BY next_check_at ASC LIMIT %d",
+				'SELECT * FROM ' . self::t( 'monitors' ) . ' WHERE enabled = 1 AND source IN (' . $in . ') AND ( next_check_at IS NULL OR next_check_at <= %s ) ORDER BY next_check_at ASC LIMIT %d',
 				self::now(),
 				max( 1, (int) $limit )
 			),
@@ -287,7 +287,7 @@ final class Repo {
 		$in = self::sources_in( $sources );
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				'SELECT * FROM ' . self::t( 'monitors' ) . " WHERE enabled = 1 AND source IN (" . $in . ") AND url LIKE %s AND ( ssl_checked_at IS NULL OR ssl_checked_at <= %s ) ORDER BY ssl_checked_at ASC LIMIT %d",
+				'SELECT * FROM ' . self::t( 'monitors' ) . ' WHERE enabled = 1 AND source IN (' . $in . ') AND url LIKE %s AND ( ssl_checked_at IS NULL OR ssl_checked_at <= %s ) ORDER BY ssl_checked_at ASC LIMIT %d',
 				'https://%',
 				self::now( time() - 6 * HOUR_IN_SECONDS ),
 				max( 1, (int) $limit )

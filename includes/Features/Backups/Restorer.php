@@ -133,7 +133,15 @@ final class Restorer {
 		if ( is_wp_error( $job ) ) {
 			return $job;
 		}
-		Events::emit( 'backups.restore_started', 'high', sprintf( /* translators: %s: number */ __( 'Restore of %s started', 'helix' ), Archives::number( $archive['id'] ) ), array( 'db' => $db, 'roots' => $roots ) );
+		Events::emit(
+			'backups.restore_started',
+			'high',
+			sprintf( /* translators: %s: number */ __( 'Restore of %s started', 'helix' ), Archives::number( $archive['id'] ) ),
+			array(
+				'db' => $db,
+				'roots' => $roots,
+			)
+		);
 		return Jobs::status( $job );
 	}
 
@@ -148,7 +156,10 @@ final class Restorer {
 	public static function handle( $cursor, array $args, $deadline ) {
 		$archive = Archives::get( (int) $args['archive'] );
 		if ( ! $archive ) {
-			return array( 'done' => true, 'message' => __( 'The backup record was removed.', 'helix' ) );
+			return array(
+				'done' => true,
+				'message' => __( 'The backup record was removed.', 'helix' ),
+			);
 		}
 		$dir = Storage::archive_dir( $archive['uid'] );
 		$c   = is_array( $cursor ) ? $cursor : array(
@@ -165,12 +176,27 @@ final class Restorer {
 			if ( ! empty( $c['safety'] ) ) {
 				$s = Archives::get( (int) $c['safety'] );
 				if ( $s && 'running' === $s['status'] ) {
-					Archives::update( $s['id'], array( 'status' => 'failed', 'error' => __( 'The restore stopped before the safety backup was finished.', 'helix' ), 'finished_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+					Archives::update(
+						$s['id'],
+						array(
+							'status' => 'failed',
+							'error' => __( 'The restore stopped before the safety backup was finished.', 'helix' ),
+							'finished_at' => gmdate( 'Y-m-d H:i:s' ),
+						)
+					);
 				}
 			}
 			$title = sprintf( /* translators: %s: number */ __( 'Restore of %s failed', 'helix' ), Archives::number( $archive['id'] ) );
 			$live  = empty( $c['swapped'] ) ? __( 'The live database was not changed.', 'helix' ) : '';
-			Events::emit( 'backups.restore_failed', 'high', $title, array( 'error' => $r->get_error_message(), 'phase' => $c['phase'] ) );
+			Events::emit(
+				'backups.restore_failed',
+				'high',
+				$title,
+				array(
+					'error' => $r->get_error_message(),
+					'phase' => $c['phase'],
+				)
+			);
 			Notifications::add(
 				array(
 					'type'     => 'backups.restore_failed',
@@ -181,11 +207,20 @@ final class Restorer {
 				)
 			);
 			Runner::maybe_email( $title, $r->get_error_message() . ' ' . $live );
-			self::state( $dir, array( 'phase' => 'failed', 'error' => $r->get_error_message() ) );
+			self::state(
+				$dir,
+				array(
+					'phase' => 'failed',
+					'error' => $r->get_error_message(),
+				)
+			);
 			return array(
 				'done'    => true,
 				'message' => $title . ': ' . $r->get_error_message() . ' ' . $live,
-				'result'  => array( 'error' => $r->get_error_message(), 'swapped' => ! empty( $c['swapped'] ) ),
+				'result'  => array(
+					'error' => $r->get_error_message(),
+					'swapped' => ! empty( $c['swapped'] ),
+				),
 			);
 		}
 		return $r;
@@ -294,7 +329,10 @@ final class Restorer {
 						self::finish_safety( $safety, $sdir, $c['sdb'] );
 						unset( $c['sdb'] );
 						$c['phase'] = 'import';
-						$c['imp']   = array( 'part' => 0, 'offset' => 0 );
+						$c['imp']   = array(
+							'part' => 0,
+							'offset' => 0,
+						);
 						$c['map']   = array();
 					}
 					break;
@@ -305,7 +343,12 @@ final class Restorer {
 					}
 					if ( $done ) {
 						$c['phase'] = '' !== (string) $args['from'] ? 'replace' : 'swap';
-						$c['rep']   = array( 't' => 0, 'col' => 0, 'last' => null, 'changed' => 0 );
+						$c['rep']   = array(
+							't' => 0,
+							'col' => 0,
+							'last' => null,
+							'changed' => 0,
+						);
 					}
 					break;
 				case 'replace':
@@ -339,7 +382,15 @@ final class Restorer {
 					if ( ! empty( $c['rep']['changed'] ) ) {
 						$msg .= ' ' . sprintf( /* translators: %s: count */ __( '%s values updated to this site’s address.', 'helix' ), number_format_i18n( $c['rep']['changed'] ) );
 					}
-					Events::emit( 'backups.restored', 'high', $msg, array( 'archive' => $archive['id'], 'safety' => isset( $c['safety'] ) ? $c['safety'] : 0 ) );
+					Events::emit(
+						'backups.restored',
+						'high',
+						$msg,
+						array(
+							'archive' => $archive['id'],
+							'safety' => isset( $c['safety'] ) ? $c['safety'] : 0,
+						)
+					);
 					self::state( $dir, array( 'phase' => 'done' ) );
 					return array(
 						'cursor'   => $c,
@@ -391,12 +442,21 @@ final class Restorer {
 		$size  = 0;
 		foreach ( Runner::data_files( $sdir ) as $name => $role ) {
 			$s       = (int) filesize( $sdir . '/' . $name );
-			$files[] = array( 'name' => $name, 'role' => $role, 'size' => $s, 'sha256' => hash_file( 'sha256', $sdir . '/' . $name ), 'entries' => null );
+			$files[] = array(
+				'name' => $name,
+				'role' => $role,
+				'size' => $s,
+				'sha256' => hash_file( 'sha256', $sdir . '/' . $name ),
+				'entries' => null,
+			);
 			$size   += $s;
 		}
 		$tables = array();
 		foreach ( $db['tables'] as $t ) {
-			$tables[] = array( 'name' => $t[0], 'rows' => isset( $db['counts'][ $t[0] ] ) ? (int) $db['counts'][ $t[0] ] : 0 );
+			$tables[] = array(
+				'name' => $t[0],
+				'rows' => isset( $db['counts'][ $t[0] ] ) ? (int) $db['counts'][ $t[0] ] : 0,
+			);
 		}
 		$manifest = array(
 			'format'     => 'helix-backup',
@@ -416,7 +476,15 @@ final class Restorer {
 			'size'       => $size,
 		);
 		file_put_contents( $sdir . '/manifest.json', wp_json_encode( $manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
-		Archives::update( $safety['id'], array( 'status' => 'complete', 'manifest' => $manifest, 'size' => $size, 'finished_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+		Archives::update(
+			$safety['id'],
+			array(
+				'status' => 'complete',
+				'manifest' => $manifest,
+				'size' => $size,
+				'finished_at' => gmdate( 'Y-m-d H:i:s' ),
+			)
+		);
 	}
 
 	/**

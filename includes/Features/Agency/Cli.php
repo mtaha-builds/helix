@@ -259,8 +259,38 @@ class Cli {
 			\WP_CLI::line( $out['content'] );
 			return;
 		}
-		$path = (string) $assoc['output'];
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- CLI output chosen by the operator.
+		// Constrain the output path to a protected helix/ folder inside the WordPress
+		// uploads directory, and to a safe, fixed extension matching the requested
+		// format. Operator-supplied paths (absolute paths outside uploads, or
+		// executable extensions) are rejected so a private report cannot be written
+		// into a publicly reachable or server-executed location.
+		$name_in = wp_basename( (string) $assoc['output'] );
+		$name    = sanitize_file_name( $name_in );
+		if ( '' === $name ) {
+			\WP_CLI::error( __( 'Provide a simple filename for --output.', 'helix' ) );
+			return;
+		}
+		$allowed_ext = array( 'md', 'txt', 'html', 'json', 'csv', 'pdf' );
+		$want_ext    = strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) );
+		if ( ! in_array( $want_ext, $allowed_ext, true ) || $want_ext !== strtolower( $format ) ) {
+			$name     = preg_replace( '/\.[^.]+$/', '', $name );
+			$name    .= '.' . $format;
+		}
+		$uploads = wp_get_upload_dir();
+		$dir     = trailingslashit( $uploads['basedir'] ) . 'helix/reports';
+		if ( ! wp_mkdir_p( $dir ) ) {
+			\WP_CLI::error( __( 'Could not create the reports folder in uploads.', 'helix' ) );
+			return;
+		}
+		// Protect the folder from direct web access.
+		if ( ! file_exists( $dir . '/index.php' ) ) {
+			file_put_contents( $dir . '/index.php', "<?php\n// Silence is golden.\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		}
+		if ( ! file_exists( $dir . '/.htaccess' ) ) {
+			file_put_contents( $dir . '/.htaccess', "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n\tDeny from all\n</IfModule>\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		}
+		$path = $dir . '/' . $name;
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- written inside our own protected uploads folder.
 		if ( false === file_put_contents( $path, $out['content'] ) ) {
 			\WP_CLI::error( __( 'Could not write the file.', 'helix' ) );
 			return;

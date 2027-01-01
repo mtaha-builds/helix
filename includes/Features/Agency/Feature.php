@@ -85,6 +85,8 @@ class Feature extends BaseFeature {
 			'client_mode'           => false,
 			'client_roles'          => array( 'editor' ),
 			'report_footer'         => '',
+			// Opt-in only: no Helix credit appears on reports unless the admin ticks this.
+			'show_helix_credit'     => false,
 		);
 	}
 
@@ -211,6 +213,7 @@ class Feature extends BaseFeature {
 		if ( is_admin() ) {
 			add_action( 'admin_menu', array( WhiteLabel::class, 'rename_menu' ), 999 );
 			add_action( 'admin_menu', array( ClientMode::class, 'menu' ) );
+			add_action( 'admin_enqueue_scripts', array( ClientMode::class, 'enqueue_assets' ) );
 			add_action( 'wp_dashboard_setup', array( ClientMode::class, 'dashboard' ) );
 		}
 		if ( defined( 'WP_CLI' ) && constant( 'WP_CLI' ) && class_exists( '\WP_CLI' ) ) {

@@ -51,7 +51,7 @@ final class NotFoundLog {
 		if ( $bot && ! ( Feature::$instance && Feature::$instance->setting( 'log_404_bots', false ) ) ) {
 			return;
 		}
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$path = (string) wp_parse_url( $uri, PHP_URL_PATH );
 		$path = function_exists( 'mb_substr' ) ? mb_substr( sanitize_text_field( rawurldecode( $path ) ), 0, 700 ) : substr( sanitize_text_field( rawurldecode( $path ) ), 0, 700 );
 		if ( '' === $path || preg_match( '/\.(map|ico)$/i', $path ) ) {

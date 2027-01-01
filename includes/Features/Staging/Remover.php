@@ -97,7 +97,10 @@ final class Remover {
 		if ( 'backup' === $args['kind'] ) {
 			$push = Registry::push( (int) $args['push'] );
 			if ( ! $push ) {
-				return array( 'done' => true, 'message' => __( 'Nothing to remove.', 'helix' ) );
+				return array(
+					'done' => true,
+					'message' => __( 'Nothing to remove.', 'helix' ),
+				);
 			}
 			$done = Pusher::drop_backup( $push, $deadline );
 			return array(
@@ -111,9 +114,15 @@ final class Remover {
 
 		$site = Registry::site( $args['site'] );
 		if ( ! $site ) {
-			return array( 'done' => true, 'message' => __( 'Already deleted.', 'helix' ) );
+			return array(
+				'done' => true,
+				'message' => __( 'Already deleted.', 'helix' ),
+			);
 		}
-		$c = is_array( $cursor ) ? $cursor : array( 'phase' => 'tables', 'notes' => array() );
+		$c = is_array( $cursor ) ? $cursor : array(
+			'phase' => 'tables',
+			'notes' => array(),
+		);
 		if ( 'tables' === $c['phase'] ) {
 			Registry::put_site( $site['name'], array( 'status' => 'deleting' ) );
 			while ( microtime( true ) < $deadline && Database::drop_prefix( $site['prefix'], 10 ) > 0 ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement

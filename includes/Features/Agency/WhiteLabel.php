@@ -61,6 +61,11 @@ final class WhiteLabel {
 			'hide_reports' => $enabled && ! empty( $s['hide_branding_reports'] ),
 			'hide_ui'      => $enabled && ! empty( $s['hide_branding_ui'] ),
 			'footer'       => $enabled ? (string) $s['report_footer'] : '',
+			// Explicit opt-in to display a "Generated with Helix" credit on client
+			// reports. Defaults to false; the admin must tick a box in settings to
+			// show it. WordPress.org guideline 10 prohibits attribution on
+			// user-facing output without this intentional consent.
+			'show_credit'  => ! empty( $s['show_helix_credit'] ),
 		);
 	}
 
@@ -119,7 +124,7 @@ final class WhiteLabel {
 	 */
 	public static function validate( array $in ) {
 		$out = array();
-		foreach ( array( 'brand_enabled', 'hide_branding_reports', 'hide_branding_ui', 'client_mode' ) as $k ) {
+		foreach ( array( 'brand_enabled', 'hide_branding_reports', 'hide_branding_ui', 'client_mode', 'show_helix_credit' ) as $k ) {
 			if ( array_key_exists( $k, $in ) ) {
 				$out[ $k ] = rest_sanitize_boolean( $in[ $k ] );
 			}
@@ -216,6 +221,7 @@ final class WhiteLabel {
 				'client_mode'           => (bool) $s['client_mode'],
 				'client_roles'          => array_values( (array) $s['client_roles'] ),
 				'report_footer'         => (string) $s['report_footer'],
+				'show_helix_credit'     => ! empty( $s['show_helix_credit'] ),
 			),
 			'derived'  => array(
 				'logo_url'        => $logo,

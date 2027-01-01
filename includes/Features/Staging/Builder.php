@@ -51,10 +51,9 @@ final class Builder {
 		if ( Registry::site( $name ) ) {
 			return new \WP_Error( 'helix_staging_exists', __( 'A staging copy with this name already exists.', 'helix' ), array( 'status' => 409 ) );
 		}
-		if ( count( Registry::sites() ) >= Registry::MAX_SITES ) {
-			/* translators: %d: limit */
-			return new \WP_Error( 'helix_staging_limit', sprintf( __( 'Helix keeps at most %d staging copies. Delete one first.', 'helix' ), Registry::MAX_SITES ), array( 'status' => 409 ) );
-		}
+		// No artificial cap on the number of staging copies: we rely entirely on
+		// free_prefix() finding an available DB prefix below. The MAX_SITES
+		// constant is only a runaway-loop guard; it is not a feature limit.
 		$dir = Ops::site_dir( $name );
 		if ( file_exists( $dir ) ) {
 			return new \WP_Error( 'helix_staging_folder', __( 'A folder with this name already exists in helix-staging. Pick another name.', 'helix' ), array( 'status' => 409 ) );
@@ -402,7 +401,13 @@ final class Builder {
 		file_put_contents( $dir . '/.htaccess', SiteWriter::htaccess( $site['url'] ) );
 		wp_mkdir_p( $dir . '/wp-content/mu-plugins' );
 		wp_mkdir_p( $dir . '/wp-content/uploads' );
-		file_put_contents( $dir . '/wp-content/mu-plugins/helix-staging.php', SiteWriter::mu_plugin( $site['name'], Ops::live_url() ) );
+		// Copy the packaged static mu-plugin (never generate PHP at runtime).
+		// The per-copy values it reads (HELIX_STAGING, HELIX_STAGING_LIVE) were
+		// already written into the staging copy's wp-config.php above.
+		$mu_src = SiteWriter::mu_plugin_source_file();
+		if ( is_readable( $mu_src ) ) {
+			copy( $mu_src, $dir . '/wp-content/mu-plugins/helix-staging.php' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
+		}
 		$c['phase'] = 'files';
 		$c['copy']  = array( 'offset' => 0 );
 		return $c;

@@ -147,7 +147,10 @@ final class Meta {
 		$cut   = function_exists( 'mb_substr' ) ? 'mb_substr' : 'substr';
 		$title = $cut( sanitize_text_field( (string) $title ), 0, 200 );
 		$desc  = $cut( sanitize_textarea_field( (string) $desc ), 0, 400 );
-		foreach ( array( self::TITLE => $title, self::DESC => $desc ) as $k => $v ) {
+		foreach ( array(
+			self::TITLE => $title,
+			self::DESC => $desc,
+		) as $k => $v ) {
 			if ( '' === $v ) {
 				delete_post_meta( $post->ID, $k );
 			} else {

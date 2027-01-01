@@ -392,7 +392,10 @@ final class Psi {
 			'FIRST_CONTENTFUL_PAINT_MS'      => 'fcp',
 			'EXPERIMENTAL_TIME_TO_FIRST_BYTE' => 'ttfb',
 		);
-		foreach ( array( 'loadingExperience' => 'url', 'originLoadingExperience' => 'origin' ) as $key => $scope ) {
+		foreach ( array(
+			'loadingExperience' => 'url',
+			'originLoadingExperience' => 'origin',
+		) as $key => $scope ) {
 			if ( empty( $json[ $key ]['metrics'] ) || ! is_array( $json[ $key ]['metrics'] ) ) {
 				continue;
 			}

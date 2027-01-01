@@ -47,6 +47,10 @@ class Banner {
 		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return;
 		}
+		// consent_defaults() ships a tiny pre-consent shim as a wp_head printed
+		// inline script. Priority 1 so it runs before any tag manager snippet
+		// that other plugins register. It is printed as a WordPress script tag
+		// via wp_print_inline_script_tag() — no raw <script> echo.
 		add_action( 'wp_head', array( $this, 'consent_defaults' ), 1 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue' ), 5 );
 		if ( $this->feature->setting( 'block_scripts', false ) ) {
@@ -137,7 +141,16 @@ class Banner {
 			. 'gtag("set","ads_data_redaction",true);'
 			. '(function(){try{var m=document.cookie.match(/(?:^|; )helix_consent=([^;]*)/);if(!m)return;var c=decodeURIComponent(m[1]).split(".")[1]||"";var g=function(k){return c.indexOf(k)>-1?"granted":"denied";};'
 			. 'gtag("consent","update",{analytics_storage:g("s"),ad_storage:g("m"),ad_user_data:g("m"),ad_personalization:g("m"),personalization_storage:g("p")});}catch(e){}})();';
-		echo "<script data-helix-skip>" . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static string built above.
+		// Must run before other plugins register a tag manager script, which
+		// is why we cannot wp_enqueue it as a dependency — tag manager
+		// scripts are not always registered with known handles. Use the
+		// standardized wp_print_inline_script_tag() helper so output goes
+		// through WordPress attribute filters rather than a raw <script> echo.
+		if ( function_exists( 'wp_print_inline_script_tag' ) ) {
+			wp_print_inline_script_tag( $js, array( 'data-helix-skip' => 'true' ) );
+		} else {
+			echo '<script data-helix-skip>' . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static string built above; fallback for WP < 5.7.
+		}
 	}
 
 	/**
@@ -153,7 +166,16 @@ class Banner {
 		$dir  = HELIX_DIR . 'assets/care/';
 		$ver  = file_exists( $dir . 'banner.js' ) ? (string) filemtime( $dir . 'banner.js' ) : HELIX_VERSION;
 		wp_enqueue_style( 'helix-consent', $base . 'banner.css', array(), $ver );
-		wp_enqueue_script( 'helix-consent', $base . 'banner.js', array(), $ver, array( 'strategy' => 'defer', 'in_footer' => false ) );
+		wp_enqueue_script(
+			'helix-consent',
+			$base . 'banner.js',
+			array(),
+			$ver,
+			array(
+				'strategy' => 'defer',
+				'in_footer' => false,
+			)
+		);
 		wp_add_inline_script( 'helix-consent', 'window.helixConsentConfig=' . wp_json_encode( $this->config() ) . ';', 'before' );
 	}
 
@@ -261,5 +283,31 @@ class Banner {
 				return self::rewrite_page( $html );
 			}
 		);
+		// Guarantee the buffer is closed in the same request, so other components
+		// that manipulate the output buffer stack cannot leave it dangling.
+		add_action( 'shutdown', array( $this, 'close_buffer' ), PHP_INT_MAX );
+	}
+
+	/**
+	 * Close the output buffer opened in start_buffer(). Safe to call more than once;
+	 * if the buffer has already been flushed by PHP it is a no-op.
+	 *
+	 * @return void
+	 */
+	public function close_buffer() {
+		// Only touch a buffer with our own callback. Walk the stack from the top.
+		while ( ob_get_level() > 0 ) {
+			$status = ob_get_status();
+			if ( ! is_array( $status ) || empty( $status['name'] ) || 'default output handler' === $status['name'] ) {
+				break;
+			}
+			// Best-effort flush of only our own anonymous callback; leave third-party
+			// handlers in place.
+			if ( false === strpos( (string) $status['name'], '{closure}' ) && 'Helix\\Features\\Care\\Banner' !== $status['name'] ) {
+				break;
+			}
+			@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			break;
+		}
 	}
 }

@@ -60,7 +60,9 @@ final class ClientMode {
 			self::SLUG,
 			array( __CLASS__, 'render_page' ),
 			'dashicons-heart',
-			3
+			// Below Tools (75) and above Settings (80), so Helix integrates into
+			// the existing admin hierarchy instead of jumping above core items.
+			76
 		);
 	}
 
@@ -108,12 +110,37 @@ final class ClientMode {
 	}
 
 	/**
-	 * Inline, scoped styles (admin only, this page/widget only).
+	 * The scoped stylesheet for the client view. Registered as an anonymous
+	 * handle via wp_register_style() + wp_add_inline_style() so WordPress owns
+	 * the markup instead of the plugin echoing raw <style> tags.
 	 *
 	 * @return string
 	 */
-	private static function styles() {
-		return '<style>.hlx-client{--a:#0f5e5a;font-variant-numeric:tabular-nums;max-width:760px}.hlx-client .hlx-client__score{display:flex;align-items:baseline;gap:8px;margin:4px 0 12px}.hlx-client .hlx-client__score b{font-size:32px;line-height:1;font-weight:600}.hlx-client .hlx-client__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:#dcdcde;border:1px solid #dcdcde;border-radius:6px;overflow:hidden;margin:0 0 12px}.hlx-client .hlx-client__grid div{background:#fff;padding:10px 12px}.hlx-client .hlx-client__grid span{display:block;color:#50575e;font-size:12px}.hlx-client .hlx-client__grid strong{font-size:18px;font-weight:600}.hlx-client .hlx-client__muted{color:#50575e}</style>';
+	private static function css_rules() {
+		return '.hlx-client{--a:#0f5e5a;font-variant-numeric:tabular-nums;max-width:760px}'
+			. '.hlx-client .hlx-client__score{display:flex;align-items:baseline;gap:8px;margin:4px 0 12px}'
+			. '.hlx-client .hlx-client__score b{font-size:32px;line-height:1;font-weight:600}'
+			. '.hlx-client .hlx-client__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:1px;background:#dcdcde;border:1px solid #dcdcde;border-radius:6px;overflow:hidden;margin:0 0 12px}'
+			. '.hlx-client .hlx-client__grid div{background:#fff;padding:10px 12px}'
+			. '.hlx-client .hlx-client__grid span{display:block;color:#50575e;font-size:12px}'
+			. '.hlx-client .hlx-client__grid strong{font-size:18px;font-weight:600}'
+			. '.hlx-client .hlx-client__muted{color:#50575e}';
+	}
+
+	/**
+	 * Enqueue the client-mode stylesheet on this admin page only.
+	 *
+	 * @param string $hook Admin page hook.
+	 * @return void
+	 */
+	public static function enqueue_assets( $hook ) {
+		// Only load on the client-mode admin page itself.
+		if ( 'toplevel_page_' . self::SLUG !== $hook ) {
+			return;
+		}
+		wp_register_style( 'helix-client-mode', false, array(), HELIX_VERSION );
+		wp_enqueue_style( 'helix-client-mode' );
+		wp_add_inline_style( 'helix-client-mode', self::css_rules() );
 	}
 
 	/**
@@ -124,7 +151,8 @@ final class ClientMode {
 	private static function body() {
 		$d     = self::data();
 		$brand = WhiteLabel::brand();
-		$h     = self::styles() . '<div class="hlx-client"' . ( $brand['accent'] ? ' style="--a:' . esc_attr( $brand['accent'] ) . '"' : '' ) . '>';
+		// CSS is enqueued via admin_enqueue_scripts -> enqueue_assets(); no <style> tag here.
+		$h     = '<div class="hlx-client"' . ( $brand['accent'] ? ' style="--a:' . esc_attr( $brand['accent'] ) . '"' : '' ) . '>';
 		if ( null === $d['score'] ) {
 			$h .= '<p>' . esc_html__( 'No health check has been completed yet. Your site manager will run one soon.', 'helix' ) . '</p></div>';
 			return $h;

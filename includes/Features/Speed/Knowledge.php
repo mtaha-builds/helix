@@ -70,7 +70,7 @@ final class Knowledge {
 					__( 'When everything works, switch on "Apply to visitors".', 'helix' ),
 					__( 'For third-party widgets that are not needed straight away (chat, social embeds), "Delay JavaScript until interaction" saves even more.', 'helix' ),
 				),
-				'snippet'      => "<script src=\"slider.js\" defer></script>",
+				'snippet'      => '<script src="slider.js" defer></script>',
 				'snippet_lang' => 'html',
 				'docs'    => array(
 					array( __( 'web.dev: Eliminate render-blocking resources', 'helix' ), 'https://developer.chrome.com/docs/lighthouse/performance/render-blocking-resources' ),

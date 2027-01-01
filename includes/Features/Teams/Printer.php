@@ -264,6 +264,12 @@ final class Printer {
 	 * @return string
 	 */
 	public static function document( array $inv, array $opts = array() ) {
+		// Standalone HTML exception: this method renders a complete invoice
+		// document that is served directly to the browser (client portal) or
+		// passed to a PDF writer. There is no enclosing WordPress page in
+		// either code path, so wp_enqueue_style() / wp_add_inline_style() have
+		// nowhere to attach to. Inline <style> is required here for the same
+		// reason a printable PDF ships with its own style block.
 		$b = self::business();
 		ob_start();
 		?>
@@ -278,14 +284,14 @@ final class Printer {
 <style><?php echo self::css( $b['accent'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS, hex validated. ?></style>
 </head>
 <body>
-<?php if ( ! empty( $opts['toolbar'] ) || ! empty( $opts['back'] ) ) : ?>
+		<?php if ( ! empty( $opts['toolbar'] ) || ! empty( $opts['back'] ) ) : ?>
 <nav class="hlx-toolbar" aria-label="<?php esc_attr_e( 'Invoice actions', 'helix' ); ?>">
-	<?php if ( ! empty( $opts['back'] ) ) : ?>
+			<?php if ( ! empty( $opts['back'] ) ) : ?>
 		<a href="<?php echo esc_url( $opts['back'] ); ?>"><?php esc_html_e( 'Back to portal', 'helix' ); ?></a>
 	<?php endif; ?>
 	<button type="button" class="is-primary" onclick="window.print()"><?php esc_html_e( 'Print or save as PDF', 'helix' ); ?></button>
 </nav>
-<?php endif; ?>
+		<?php endif; ?>
 <main><?php echo self::invoice_html( $inv ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?></main>
 </body>
 </html>
@@ -301,6 +307,10 @@ final class Printer {
 	 * @return string
 	 */
 	public static function email_html( array $inv, $message ) {
+		// Standalone HTML exception: this HTML is the body of an email sent
+		// to the client. Email clients do not honour external stylesheets and
+		// cannot run wp_enqueue_style(); all presentational CSS must be
+		// inlined in the document for the invoice to render correctly.
 		$b    = self::business();
 		$intro = '' !== trim( $message ) ? $message : sprintf(
 			/* translators: 1: invoice number, 2: amount, 3: due date */

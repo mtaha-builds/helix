@@ -85,12 +85,34 @@ class RestController extends Controller {
 			Access::rest( 'team', 'configure' )
 		);
 		$this->route( '/teams/matrix', 'GET', array( $this, 'matrix' ), array(), Access::rest( 'team', 'view' ) );
-		$this->route( '/teams/matrix', 'POST', array( $this, 'save_matrix' ), array( 'matrix' => array( 'type' => 'object', 'required' => true ) ), Access::rest( 'team', 'configure' ) );
+		$this->route(
+			'/teams/matrix',
+			'POST',
+			array( $this, 'save_matrix' ),
+			array(
+				'matrix' => array(
+					'type' => 'object',
+					'required' => true,
+				),
+			),
+			Access::rest( 'team', 'configure' )
+		);
 		$this->route( '/teams/matrix/reset', 'POST', array( $this, 'reset_matrix' ), array(), Access::rest( 'team', 'configure' ) );
 		$this->route( '/teams/audit', 'GET', array( $this, 'audit' ), $this->pagination_args(), Access::rest( 'team', 'view' ) );
 
 		// Billing.
-		$this->route( '/teams/billing/summary', 'GET', array( $this, 'summary' ), array( 'currency' => array( 'type' => 'string', 'default' => '' ) ), Access::rest( 'billing', 'view' ) );
+		$this->route(
+			'/teams/billing/summary',
+			'GET',
+			array( $this, 'summary' ),
+			array(
+				'currency' => array(
+					'type' => 'string',
+					'default' => '',
+				),
+			),
+			Access::rest( 'billing', 'view' )
+		);
 		$this->route(
 			'/teams/clients',
 			'GET',
@@ -115,7 +137,18 @@ class RestController extends Controller {
 		$this->route( '/teams/clients/' . $id, 'GET', array( $this, 'client' ), array(), Access::rest( 'billing', 'view' ) );
 		$this->route( '/teams/clients/' . $id, 'POST', array( $this, 'save_client' ), array(), Access::rest( 'billing', 'billing' ) );
 		$this->route( '/teams/clients/' . $id, 'DELETE', array( $this, 'delete_client' ), array(), Access::rest( 'billing', 'billing' ) );
-		$this->route( '/teams/clients/' . $id . '/archive', 'POST', array( $this, 'archive_client' ), array( 'archived' => array( 'type' => 'boolean', 'default' => true ) ), Access::rest( 'billing', 'billing' ) );
+		$this->route(
+			'/teams/clients/' . $id . '/archive',
+			'POST',
+			array( $this, 'archive_client' ),
+			array(
+				'archived' => array(
+					'type' => 'boolean',
+					'default' => true,
+				),
+			),
+			Access::rest( 'billing', 'billing' )
+		);
 
 		$this->route( '/teams/plans', 'GET', array( $this, 'plans' ), array( 'client_id' => $int ), Access::rest( 'billing', 'view' ) );
 		$this->route( '/teams/plans', 'POST', array( $this, 'save_plan' ), array(), Access::rest( 'billing', 'billing' ) );
@@ -264,7 +297,15 @@ class RestController extends Controller {
 		if ( true !== $base ) {
 			return $base;
 		}
-		$body = (array) $request->get_json_params();
+		// Inspect the SAME body the save handler will act on. Previously this only read
+		// get_json_params(); a client could then POST form-encoded settings, slipping past
+		// every per-key permission check before the save handler (which reads either JSON
+		// or form body) applied the values.
+		$body = $this->body( $request );
+		if ( empty( $body ) ) {
+			// Nothing to save - let the save handler return a proper "no settings" error.
+			return true;
+		}
 		foreach ( array_keys( $body ) as $key ) {
 			$area = $this->settings_area( $key );
 			$act  = 'billing' === $area ? 'billing' : 'configure';
@@ -445,7 +486,19 @@ class RestController extends Controller {
 		$labels  = Access::role_labels();
 		$owner   = Access::owner_id();
 		$members = Access::members( true );
-		$ids     = array_unique( array_merge( array_keys( $members ), $owner ? array( $owner ) : array(), get_users( array( 'role' => 'administrator', 'fields' => 'ID', 'number' => 100 ) ) ) );
+		$ids     = array_unique(
+			array_merge(
+				array_keys( $members ),
+				$owner ? array( $owner ) : array(),
+				get_users(
+					array(
+						'role' => 'administrator',
+						'fields' => 'ID',
+						'number' => 100,
+					)
+				)
+			)
+		);
 		$items   = array();
 		foreach ( $ids as $uid ) {
 			$u = get_userdata( (int) $uid );

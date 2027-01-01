@@ -79,7 +79,7 @@ final class Knowledge {
 					__( 'Check Tools > Site Health for "scheduled event has failed" messages.', 'helix' ),
 					__( 'Long gaps that match an outage elsewhere usually mean the whole site was down.', 'helix' ),
 				),
-				'snippet'      => "*/5 * * * * curl -s https://example.com/wp-cron.php?doing_wp_cron > /dev/null 2>&1",
+				'snippet'      => '*/5 * * * * curl -s https://example.com/wp-cron.php?doing_wp_cron > /dev/null 2>&1',
 				'snippet_lang' => 'bash',
 				'docs'    => array( $cron_doc ),
 				'effort'  => 'minutes',

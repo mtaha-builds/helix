@@ -25,8 +25,10 @@ final class MuLoader {
 	 * @return string
 	 */
 	public static function path() {
-		$dir = defined( 'WPMU_PLUGIN_DIR' ) ? WPMU_PLUGIN_DIR : WP_CONTENT_DIR . '/mu-plugins';
-		return wp_normalize_path( $dir . '/' . self::FILE );
+		// WPMU_PLUGIN_DIR is always defined in core, so use it directly rather
+		// than synthesizing a wp-content-relative fallback that may not match
+		// a customised install layout.
+		return wp_normalize_path( WPMU_PLUGIN_DIR . '/' . self::FILE );
 	}
 
 	/**
@@ -58,22 +60,28 @@ final class MuLoader {
 	}
 
 	/**
-	 * Loader source.
+	 * Absolute path to the packaged loader file shipped with the plugin.
+	 *
+	 * The file is shipped verbatim (never generated at runtime) in compliance
+	 * with the WordPress.org guideline that prohibits creating executable PHP.
+	 *
+	 * @return string
+	 */
+	public static function source_file() {
+		return wp_normalize_path( __DIR__ . '/mu-loader.dropin.php' );
+	}
+
+	/**
+	 * Loader source (file contents, for the "show me the code" admin view).
 	 *
 	 * @return string
 	 */
 	public static function source() {
-		$plugin = wp_normalize_path( HELIX_DIR . 'helix.php' );
-		$base   = plugin_basename( HELIX_FILE );
-		return "<?php\n/**\n * Plugin Name: " . self::SIGNATURE . "\n * Description: Runs the Helix firewall before other plugins. Installed from Helix > Shield; delete this file to stop it.\n */\n\n"
-			. "defined( 'ABSPATH' ) || exit;\n\n"
-			. "if ( defined( 'HELIX_DISABLE_SHIELD' ) && HELIX_DISABLE_SHIELD ) {\n\treturn;\n}\n"
-			. '$helix_shield_plugin = ' . var_export( $plugin, true ) . ";\n" // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-			. '$helix_shield_active = (array) get_option( \'active_plugins\', array() );' . "\n"
-			. 'if ( ! is_readable( $helix_shield_plugin ) || ! in_array( ' . var_export( $base, true ) . ', $helix_shield_active, true ) ) {' . "\n\treturn;\n}\n" // phpcs:ignore WordPress.PHP.DevelopmentFunctions
-			. 'require_once dirname( $helix_shield_plugin ) . \'/includes/Autoloader.php\';' . "\n"
-			. "\\Helix\\Autoloader::register();\n"
-			. "if ( class_exists( '\\\\Helix\\\\Features\\\\Shield\\\\Firewall' ) ) {\n\t\\Helix\\Features\\Shield\\Firewall::early();\n}\n";
+		$file = self::source_file();
+		if ( ! is_readable( $file ) ) {
+			return '';
+		}
+		return (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	}
 
 	/**
@@ -96,7 +104,12 @@ final class MuLoader {
 		if ( ! is_dir( $dir ) && ! wp_mkdir_p( $dir ) ) {
 			return new \WP_Error( 'helix_not_writable', __( 'Could not create the mu-plugins folder.', 'helix' ), array( 'status' => 500 ) );
 		}
-		$ok = file_put_contents( self::path(), self::source(), LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		$packaged = self::source_file();
+		if ( ! is_readable( $packaged ) ) {
+			return new \WP_Error( 'helix_write_failed', __( 'Helix loader source is missing from the plugin folder.', 'helix' ), array( 'status' => 500 ) );
+		}
+		// Copy the packaged static file; never generate PHP at runtime.
+		$ok = copy( $packaged, self::path() ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
 		return false === $ok ? new \WP_Error( 'helix_write_failed', __( 'Could not write the loader file.', 'helix' ), array( 'status' => 500 ) ) : true;
 	}
 

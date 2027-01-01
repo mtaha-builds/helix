@@ -36,7 +36,8 @@ final class Optimizer {
 		if ( Opt::killed() || is_feed() || is_robots() || is_trackback() || is_embed() || ( function_exists( 'is_customize_preview' ) && is_customize_preview() ) ) {
 			return;
 		}
-		if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'GET' !== $_SERVER['REQUEST_METHOD'] && 'HEAD' !== $_SERVER['REQUEST_METHOD'] ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$req_method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '';
+		if ( '' !== $req_method && 'GET' !== $req_method && 'HEAD' !== $req_method ) {
 			return;
 		}
 		$mode  = Opt::mode();
@@ -45,6 +46,33 @@ final class Optimizer {
 			return;
 		}
 		ob_start( array( __CLASS__, 'finish' ) ); // No chunk size: the whole page arrives at once.
+		// Guarantee the buffer is closed in the same request, even if other
+		// components manipulate the output buffer stack. finish() is still the
+		// canonical close: this shutdown hook only catches buffers that have
+		// not yet been flushed by PHP by the end of the request.
+		add_action( 'shutdown', array( __CLASS__, 'close_buffer' ), PHP_INT_MAX );
+	}
+
+	/**
+	 * Close the output buffer opened in start(), if it has not already been
+	 * flushed by PHP during normal shutdown. Idempotent and only touches our
+	 * own buffer entry.
+	 *
+	 * @return void
+	 */
+	public static function close_buffer() {
+		while ( ob_get_level() > 0 ) {
+			$status = ob_get_status();
+			if ( ! is_array( $status ) || empty( $status['name'] ) ) {
+				break;
+			}
+			$name = (string) $status['name'];
+			if ( 'Helix\\Features\\Speed\\Optimizer::finish' !== $name && false === strpos( $name, 'Optimizer::finish' ) ) {
+				break;
+			}
+			@ob_end_flush(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			break;
+		}
 	}
 
 	/**

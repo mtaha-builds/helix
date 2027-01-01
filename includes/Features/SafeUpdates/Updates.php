@@ -100,44 +100,77 @@ final class Updates {
 		$reasons = array();
 		if ( 'major' === $f['jump'] ) {
 			$score    += 3;
-			$reasons[] = array( 'tone' => 'warning', 'text' => __( 'Major version jump: behaviour may change.', 'helix' ) );
+			$reasons[] = array(
+				'tone' => 'warning',
+				'text' => __( 'Major version jump: behaviour may change.', 'helix' ),
+			);
 		} elseif ( 'minor' === $f['jump'] ) {
 			$score    += 1;
-			$reasons[] = array( 'tone' => 'neutral', 'text' => __( 'Minor version: new features, usually compatible.', 'helix' ) );
+			$reasons[] = array(
+				'tone' => 'neutral',
+				'text' => __( 'Minor version: new features, usually compatible.', 'helix' ),
+			);
 		} elseif ( 'patch' === $f['jump'] ) {
-			$reasons[] = array( 'tone' => 'success', 'text' => __( 'Patch release: usually fixes only.', 'helix' ) );
+			$reasons[] = array(
+				'tone' => 'success',
+				'text' => __( 'Patch release: usually fixes only.', 'helix' ),
+			);
 		} else {
 			$score    += 1;
-			$reasons[] = array( 'tone' => 'neutral', 'text' => __( 'Version numbers are not comparable.', 'helix' ) );
+			$reasons[] = array(
+				'tone' => 'neutral',
+				'text' => __( 'Version numbers are not comparable.', 'helix' ),
+			);
 		}
 		if ( ! empty( $f['tested'] ) ) {
 			$wp_short = implode( '.', array_slice( explode( '.', $wp_version ), 0, 2 ) );
 			if ( version_compare( $f['tested'], $wp_short, '<' ) ) {
 				$score    += 1;
 				/* translators: 1: tested up to version, 2: WordPress version */
-				$reasons[] = array( 'tone' => 'warning', 'text' => sprintf( __( 'Tested up to WordPress %1$s; this site runs %2$s.', 'helix' ), $f['tested'], $wp_version ) );
+				$reasons[] = array(
+					'tone' => 'warning',
+					'text' => sprintf( __( 'Tested up to WordPress %1$s; this site runs %2$s.', 'helix' ), $f['tested'], $wp_version ),
+				);
 			}
 		} elseif ( 'plugin' === $f['kind'] ) {
-			$reasons[] = array( 'tone' => 'neutral', 'text' => __( 'No "tested up to" information.', 'helix' ) );
+			$reasons[] = array(
+				'tone' => 'neutral',
+				'text' => __( 'No "tested up to" information.', 'helix' ),
+			);
 		}
 		if ( ! empty( $f['requires_php'] ) && version_compare( PHP_VERSION, $f['requires_php'], '<' ) ) {
 			$score    += 10;
 			/* translators: 1: required PHP, 2: current PHP */
-			$reasons[] = array( 'tone' => 'danger', 'text' => sprintf( __( 'Needs PHP %1$s; this server runs %2$s. The update will not work.', 'helix' ), $f['requires_php'], PHP_VERSION ) );
+			$reasons[] = array(
+				'tone' => 'danger',
+				'text' => sprintf( __( 'Needs PHP %1$s; this server runs %2$s. The update will not work.', 'helix' ), $f['requires_php'], PHP_VERSION ),
+			);
 		}
 		if ( ! empty( $f['requires_wp'] ) && version_compare( $wp_version, $f['requires_wp'], '<' ) ) {
 			$score    += 10;
 			/* translators: %s: required WordPress version */
-			$reasons[] = array( 'tone' => 'danger', 'text' => sprintf( __( 'Needs WordPress %s or newer.', 'helix' ), $f['requires_wp'] ) );
+			$reasons[] = array(
+				'tone' => 'danger',
+				'text' => sprintf( __( 'Needs WordPress %s or newer.', 'helix' ), $f['requires_wp'] ),
+			);
 		}
 		if ( ! empty( $f['active'] ) ) {
 			$score    += 1;
-			$reasons[] = array( 'tone' => 'neutral', 'text' => __( 'Active: a problem would show on the site.', 'helix' ) );
+			$reasons[] = array(
+				'tone' => 'neutral',
+				'text' => __( 'Active: a problem would show on the site.', 'helix' ),
+			);
 		} else {
-			$reasons[] = array( 'tone' => 'success', 'text' => __( 'Inactive: updating does not change the running site.', 'helix' ) );
+			$reasons[] = array(
+				'tone' => 'success',
+				'text' => __( 'Inactive: updating does not change the running site.', 'helix' ),
+			);
 		}
 		if ( ! empty( $f['vulns'] ) ) {
-			$reasons[] = array( 'tone' => 'danger', 'text' => __( 'The installed version has a known vulnerability. Updating is recommended.', 'helix' ) );
+			$reasons[] = array(
+				'tone' => 'danger',
+				'text' => __( 'The installed version has a known vulnerability. Updating is recommended.', 'helix' ),
+			);
 		}
 		$level = $score >= 10 ? 'blocked' : ( $score >= 4 ? 'high' : ( $score >= 2 ? 'medium' : 'low' ) );
 		return array(

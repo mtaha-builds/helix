@@ -241,6 +241,11 @@ final class Portal {
 	 * @return void
 	 */
 	private static function refuse( $status, $message ) {
+		// Standalone HTML exception: the client portal refusal page is a
+		// complete document served on its own endpoint, outside the
+		// WordPress template chain, so there is no wp_head() to enqueue a
+		// stylesheet into. Inline <style> is required for the page to
+		// render at all.
 		status_header( $status );
 		echo '<!DOCTYPE html><html><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex, nofollow" /><title>' . esc_html__( 'Client portal', 'helix' ) . '</title><style>' . Printer::css() . '.hlx-msg{max-width:480px;margin:15vh auto;padding:32px;background:var(--surface);border:1px solid var(--border);border-radius:12px;text-align:center}</style></head><body><main class="hlx-msg"><h1 style="font-size:20px;margin:0 0 8px">' . esc_html__( 'This link is not available', 'helix' ) . '</h1><p style="color:var(--text2);margin:0">' . esc_html( $message ) . '</p></main></body></html>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static CSS.
 		exit;
@@ -411,6 +416,11 @@ final class Portal {
 	 * @return string
 	 */
 	public static function render( array $client, $token ) {
+		// Standalone HTML exception: the portal page is a full HTML document
+		// served from a custom endpoint, not a WordPress theme template, so
+		// wp_enqueue_style() / wp_add_inline_style() are not available here.
+		// Inline <style> is required for the portal to render at all for
+		// client users who are never logged in to wp-admin.
 		$b      = Printer::business();
 		$d      = self::data( $client );
 		$labels = Printer::status_labels();

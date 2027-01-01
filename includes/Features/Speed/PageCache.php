@@ -540,15 +540,15 @@ final class PageCache {
 		if ( ! $state['can_install'] ) {
 			return new \WP_Error( 'helix_speed_dropin', $state['reason'], array( 'status' => 409 ) );
 		}
-		$serve = wp_normalize_path( __DIR__ . '/serve.php' );
-		$code  = "<?php\n/**\n * " . self::DROPIN_MARK . ".\n * Installed by the Helix plugin. Switch the page cache off in Helix, or delete this file, to remove it.\n */\n"
-			. "defined( 'ABSPATH' ) || exit;\n"
-			. "if ( defined( 'HELIX_DISABLE_SPEED' ) && HELIX_DISABLE_SPEED ) {\n\treturn;\n}\n"
-			. '$helix_speed_serve = ' . var_export( $serve, true ) . ";\n" // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
-			. "if ( is_readable( \$helix_speed_serve ) ) {\n\tinclude_once \$helix_speed_serve;\n\tif ( function_exists( 'helix_speed_serve_from_config' ) ) {\n\t\thelix_speed_serve_from_config( WP_CONTENT_DIR . '/cache/helix/config.php' );\n\t}\n}\n"
-			. "unset( \$helix_speed_serve );\n";
+		$packaged = wp_normalize_path( __DIR__ . '/advanced-cache.dropin.php' );
+		if ( ! is_readable( $packaged ) ) {
+			return new \WP_Error( 'helix_speed_dropin', __( 'Helix drop-in source is missing from the plugin folder.', 'helix' ), array( 'status' => 500 ) );
+		}
 		self::write_config();
-		if ( false === @file_put_contents( self::dropin_file(), $code ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+		// Ship a packaged drop-in: we COPY a static file that lives inside the
+		// plugin, we do not generate PHP at runtime. WordPress.org guidelines
+		// prohibit creating executable PHP on the fly, even with consent.
+		if ( ! copy( $packaged, self::dropin_file() ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_copy
 			return new \WP_Error( 'helix_speed_dropin', __( 'Could not write wp-content/advanced-cache.php.', 'helix' ), array( 'status' => 500 ) );
 		}
 		Events::emit( 'speed.dropin', 'info', __( 'Page cache drop-in installed', 'helix' ), array() );

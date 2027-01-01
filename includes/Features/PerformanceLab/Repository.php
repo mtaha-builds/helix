@@ -284,7 +284,7 @@ final class Repository {
 	 */
 	public static function has_daily() {
 		global $wpdb;
-		return (bool) $wpdb->get_var( "SELECT id FROM " . self::table( "perf_rum_daily" ) . " LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		return (bool) $wpdb->get_var( 'SELECT id FROM ' . self::table( 'perf_rum_daily' ) . ' LIMIT 1' ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
 	/**
@@ -497,7 +497,13 @@ final class Repository {
 		foreach ( (array) $rows as $r ) {
 			$d = (string) $r['day'];
 			if ( ! isset( $by[ $d ] ) ) {
-				$by[ $d ] = array_merge( array( 'day' => $d, 'samples' => 0 ), array_fill_keys( self::METRICS, null ) );
+				$by[ $d ] = array_merge(
+					array(
+						'day' => $d,
+						'samples' => 0,
+					),
+					array_fill_keys( self::METRICS, null )
+				);
 			}
 			$by[ $d ][ $r['metric'] ] = 'cls' === $r['metric'] ? round( (float) $r['p75'], 3 ) : round( (float) $r['p75'] );
 			$by[ $d ]['samples']      = max( $by[ $d ]['samples'], (int) $r['samples'] );

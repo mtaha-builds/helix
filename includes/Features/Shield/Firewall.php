@@ -40,8 +40,8 @@ final class Firewall {
 		if ( self::$ran || Feature::disabled_by_constant() || Feature::is_wpcom_host() || isset( $_GET[ Recovery::PARAM ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return;
 		}
-		foreach ( array_keys( $_COOKIE ) as $name ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			if ( 0 === strpos( (string) $name, 'wordpress_logged_in_' ) ) {
+		foreach ( array_keys( $_COOKIE ) as $name ) {
+			if ( 0 === strpos( sanitize_text_field( (string) $name ), 'wordpress_logged_in_' ) ) {
 				return;
 			}
 		}
@@ -190,7 +190,7 @@ final class Firewall {
 
 		// Bad bots.
 		if ( 'off' !== self::mode( 'bots' ) ) {
-			$ua  = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+			$ua  = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 			$hit = Rules::check_bot( $ua );
 			if ( '' !== $hit ) {
 				/* translators: %s: tool name */
@@ -213,7 +213,7 @@ final class Firewall {
 				$values = Rules::flatten( $json, 0, $values );
 			}
 		}
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		foreach ( array( 'sqli', 'xss', 'traversal' ) as $rule ) {
 			if ( 'off' === self::mode( $rule ) ) {
 				continue;
@@ -233,7 +233,7 @@ final class Firewall {
 				self::decide( 'object', self::sample( $hit ), true );
 			}
 		}
-		if ( 'off' !== self::mode( 'uploads' ) && ! empty( $_FILES ) ) {
+		if ( 'off' !== self::mode( 'uploads' ) && ! empty( $_FILES ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- firewall inspects every request as data; a nonce is not meaningful here.
 			$hit = Rules::check_uploads( $_FILES ); // phpcs:ignore WordPress.Security
 			if ( '' !== $hit ) {
 				/* translators: %s: file name */
@@ -443,7 +443,7 @@ final class Firewall {
 		if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
 			return true;
 		}
-		$script = isset( $_SERVER['SCRIPT_NAME'] ) ? (string) wp_unslash( $_SERVER['SCRIPT_NAME'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$script = isset( $_SERVER['SCRIPT_NAME'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ) ) : '';
 		return 'xmlrpc.php' === basename( $script );
 	}
 
@@ -453,7 +453,7 @@ final class Firewall {
 	 * @return bool
 	 */
 	private static function is_json_request() {
-		$type = isset( $_SERVER['CONTENT_TYPE'] ) ? strtolower( (string) wp_unslash( $_SERVER['CONTENT_TYPE'] ) ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$type = isset( $_SERVER['CONTENT_TYPE'] ) ? strtolower( sanitize_text_field( wp_unslash( $_SERVER['CONTENT_TYPE'] ) ) ) : '';
 		return false !== strpos( $type, 'json' );
 	}
 
@@ -463,8 +463,8 @@ final class Firewall {
 	 * @return bool
 	 */
 	private static function has_login_cookie() {
-		foreach ( array_keys( $_COOKIE ) as $name ) { // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-			if ( 0 === strpos( (string) $name, 'wordpress_logged_in_' ) ) {
+		foreach ( array_keys( $_COOKIE ) as $name ) {
+			if ( 0 === strpos( sanitize_text_field( (string) $name ), 'wordpress_logged_in_' ) ) {
 				return true;
 			}
 		}
@@ -513,7 +513,7 @@ final class Firewall {
 				header( 'Retry-After: ' . (int) $retry );
 			}
 		}
-		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$json = self::is_json_request() || false !== strpos( $uri, '/wp-json/' ) || isset( $_GET['rest_route'] ) || ( defined( 'DOING_AJAX' ) && DOING_AJAX ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( $json ) {
 			if ( ! headers_sent() ) {
@@ -534,6 +534,11 @@ final class Firewall {
 		if ( ! headers_sent() ) {
 			header( 'Content-Type: text/html; charset=utf-8' );
 		}
+		// Standalone HTML exception: the firewall block page is served as an
+		// EARLY response inside respond(), before any WordPress template or
+		// wp_head() hook fires. wp_enqueue_style() has nothing to attach to
+		// in this path. Inline <style> is required for the block page to
+		// render at all when the firewall stops a request.
 		$title = 429 === $status ? __( 'Slow down', 'helix' ) : __( 'Request blocked', 'helix' );
 		echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>' . esc_html( $title ) . '</title>'
 			. '<style>body{font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;display:grid;place-items:center;min-height:100vh;background:#f6f7f7;color:#1d2327}main{max-width:32rem;padding:2rem}h1{font-size:1.25rem;margin:0 0 .5rem}code{background:#e7e8ea;padding:.1rem .35rem;border-radius:4px}@media (prefers-color-scheme:dark){body{background:#1d2327;color:#f0f0f1}code{background:#2c3338}}</style></head><body><main>'

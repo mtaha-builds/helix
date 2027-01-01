@@ -2,7 +2,7 @@
 Contributors: mtaha-builds
 Tags: site health, diagnostics, security, performance, accessibility
 Requires at least: 6.2
-Tested up to: 7.2
+Tested up to: 6.5
 Requires PHP: 7.4
 Stable tag: 2.0.0
 License: GPLv3 or later
@@ -14,7 +14,7 @@ Site care for WordPress: diagnostics, a health grade, security, performance, SEO
 
 Helix inspects your site, explains what it finds in plain language, gives it a grade you can track and helps you fix things safely.
 
-Helix is read-only by default. A scan never changes your site. Tools that do change something (cleanup, hardening, safe updates) show a preview, make a backup first and can be undone. Helix never sends site data to an AI service.
+Helix is read-only by default. A scan never changes your site. Tools that do change something — cleanup, hardening, safe updates, backup restores, staging copies, push-to-live, malware repair and quarantine, SEO redirects, and file edits — show a preview, make a backup or reversible copy where possible, and can be undone. Helix never sends site data to an AI service.
 
 Every finding belongs to one of seven pillars (security, performance, reliability, SEO, accessibility, content and maintenance) and becomes a numbered issue with evidence, a severity, a confidence level and a fix guide.
 
@@ -102,7 +102,7 @@ It started as WP Support Snapshot by Muhammad Taha.
 
 = Does a scan change my site? =
 
-No. Scans are read-only. Only cleanup, hardening and safe updates change anything, and only after you confirm a preview. Each one makes a backup first and can be undone.
+No. Scans are read-only. The features that *do* change your site are cleanup, hardening, safe updates, backups restore, staging copies, push-to-live, malware repair and quarantine, SEO redirects, and any tool that edits files. Each one runs only when you confirm, makes a backup or reversible copy where possible, and can be undone. Helix will never change anything during an automatic scan.
 
 = Will Helix slow my site down? =
 
@@ -193,3 +193,28 @@ Helix does not send site data to an external AI service.
 
 = 2.0.0 =
 Helix replaces WP Support Snapshot. Deactivate the old plugin after installing Helix.
+
+== Source Code and Build Instructions ==
+
+Helix is fully GPL-licensed. The complete, unminified source — including the
+source for everything under /build — is published at:
+
+https://github.com/mtaha-builds/helix
+
+To rebuild the minified assets shipped in /build and /includes/Features/PerformanceLab/rum.js
+from a clean checkout:
+
+1. Install Node.js 20 LTS and PHP 7.4+ with Composer.
+2. `npm install`
+3. `composer install --no-dev`
+4. `npm run build`
+
+`npm run build` runs webpack with the configuration in `webpack.config.js` and
+writes the production assets into `/build`. The RUM collector script
+(`includes/Features/PerformanceLab/rum.js`) is built from the same tree; its
+unminified source lives at `assets/performance-lab/rum.src.js` in the
+repository above, and the build step minifies it into place.
+
+Third-party JavaScript libraries are loaded from the WordPress core script
+registry (`wp-element`, `wp-components`, `wp-i18n`, `wp-api-fetch`, etc.) and
+are not bundled.

@@ -236,7 +236,10 @@ final class Plugin {
 	 * @return void
 	 */
 	public function load_textdomain() {
-		load_plugin_textdomain( 'helix', false, dirname( plugin_basename( HELIX_FILE ) ) . '/languages' );
+		// WordPress 4.6+ auto-loads plugin translations for plugins hosted on
+		// WordPress.org using the plugin slug. Calling load_plugin_textdomain()
+		// here is unnecessary and can trigger "translation loaded too early"
+		// warnings in recent WordPress versions, so we no longer invoke it.
 	}
 
 	/**

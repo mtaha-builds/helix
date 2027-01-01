@@ -238,7 +238,10 @@ class Environment {
 			}
 		}
 
-		$content = defined( 'WP_CONTENT_DIR' ) ? trim( self::relative_path( WP_CONTENT_DIR ), '/' ) : 'wp-content';
+		// WP_CONTENT_DIR is always defined in core; derive the relative label from it
+		// rather than falling back to a hard-coded "wp-content" string that may not
+		// match a customised install.
+		$content = trim( self::relative_path( WP_CONTENT_DIR ), '/' );
 		if ( 0 === strpos( $rel, $content . '/' ) ) {
 			$file = substr( $rel, strlen( $content ) + 1 );
 			if ( in_array( $file, self::DROPINS, true ) ) {

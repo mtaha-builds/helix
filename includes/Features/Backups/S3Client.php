@@ -155,7 +155,13 @@ class S3Client {
 	 */
 	public function request( $method, $key = '', array $query = array(), $body = '', array $headers = array(), array $http = array() ) {
 		if ( '' === $this->c['host'] || '' === $this->c['bucket'] || '' === $this->c['key'] || '' === $this->c['secret'] ) {
-			return array( 'ok' => false, 'code' => 0, 'headers' => array(), 'body' => '', 'error' => __( 'The destination is missing its endpoint, bucket or keys.', 'helix' ) );
+			return array(
+				'ok' => false,
+				'code' => 0,
+				'headers' => array(),
+				'body' => '',
+				'error' => __( 'The destination is missing its endpoint, bucket or keys.', 'helix' ),
+			);
 		}
 		list( $host, $path ) = $this->locate( $key );
 		$hash   = hash( 'sha256', (string) $body );
@@ -176,7 +182,13 @@ class S3Client {
 		);
 		$res    = wp_remote_request( $url, $args );
 		if ( is_wp_error( $res ) ) {
-			return array( 'ok' => false, 'code' => 0, 'headers' => array(), 'body' => '', 'error' => $res->get_error_message() );
+			return array(
+				'ok' => false,
+				'code' => 0,
+				'headers' => array(),
+				'body' => '',
+				'error' => $res->get_error_message(),
+			);
 		}
 		$code = (int) wp_remote_retrieve_response_code( $res );
 		$hdrs = wp_remote_retrieve_headers( $res );

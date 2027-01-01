@@ -67,9 +67,12 @@ final class Renderer {
 		if ( '' !== $b['footer'] ) {
 			$parts[] = $b['footer'];
 		}
-		if ( ! $b['hide'] ) {
+		// Only display a "Generated with Helix" credit when the administrator
+		// has explicitly opted in via the Agency settings. Without opt-in, no
+		// Helix attribution appears on user-facing reports.
+		if ( ! empty( $b['show_credit'] ) ) {
 			$parts[] = __( 'Generated with Helix', 'helix' );
-		} elseif ( 'Helix' !== $b['name'] ) {
+		} elseif ( $b['hide'] && 'Helix' !== $b['name'] ) {
 			/* translators: %s: brand name */
 			$parts[] = sprintf( __( 'Prepared by %s', 'helix' ), $b['name'] );
 		}
@@ -83,6 +86,13 @@ final class Renderer {
 	 * @return string
 	 */
 	public static function html( array $report ) {
+		// Standalone HTML exception: this method returns a complete, self-contained
+		// HTML document that is either saved to disk, emailed as an attachment or
+		// fed to the PDF writer. It is NEVER rendered inside a WordPress page, so
+		// wp_enqueue_style() / wp_add_inline_style() are not applicable here — the
+		// receiving context has no script/style registry. Inline <style> is
+		// required for the output to render with consistent typography when
+		// opened outside a browser that has access to external resources.
 		$m      = $report['meta'];
 		$accent = sanitize_hex_color( $m['brand']['accent'] );
 		$accent = $accent ? $accent : '#0f5e5a';

@@ -225,7 +225,7 @@ final class Assets {
 			if ( '' === $min || strlen( $min ) >= strlen( $raw ) || strlen( $min ) < strlen( $raw ) * 0.1 ) {
 				file_put_contents( $file, $raw ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			} else {
-				file_put_contents( $file, "/* Helix minified copy of " . basename( $path ) . " */\n" . $min ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
+				file_put_contents( $file, '/* Helix minified copy of ' . basename( $path ) . " */\n" . $min ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			}
 		}
 		$query = (string) wp_parse_url( $src, PHP_URL_QUERY );

@@ -700,7 +700,15 @@ class RestController extends Controller {
 			}
 		}
 		if ( $changed ) {
-			Events::emit( 'settings.updated', 'info', __( 'Uptime settings changed', 'helix' ), array( 'feature' => 'uptime', 'keys' => $changed ) );
+			Events::emit(
+				'settings.updated',
+				'info',
+				__( 'Uptime settings changed', 'helix' ),
+				array(
+					'feature' => 'uptime',
+					'keys' => $changed,
+				)
+			);
 		}
 		if ( ! empty( $after['hub_monitoring'] ) && empty( $before['hub_monitoring'] ) && Repo::ready() ) {
 			Engine::sync_hub( $after );

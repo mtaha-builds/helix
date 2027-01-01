@@ -431,7 +431,11 @@ final class Visual {
 				'safe-updates' === $diff['context'] ? 'medium' : 'low',
 				/* translators: 1: percent, 2: path, 3: width */
 				sprintf( __( '%1$s%% of %2$s changed at %3$d px', 'helix' ), number_format_i18n( $diff['diff_percent'], 1 ), $diff['path'], $diff['viewport'] ),
-				array( 'diff_id' => $diff['id'], 'context' => $diff['context'], 'ref' => $diff['ref'] )
+				array(
+					'diff_id' => $diff['id'],
+					'context' => $diff['context'],
+					'ref' => $diff['ref'],
+				)
 			);
 			if ( 'safe-updates' === $diff['context'] ) {
 				Notifications::add(

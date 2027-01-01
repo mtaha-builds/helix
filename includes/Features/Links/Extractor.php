@@ -257,7 +257,11 @@ final class Extractor {
 	 */
 	public static function from_widgets() {
 		$out = array();
-		foreach ( array( 'text' => 'text', 'custom_html' => 'content', 'block' => 'content' ) as $base => $field ) {
+		foreach ( array(
+			'text' => 'text',
+			'custom_html' => 'content',
+			'block' => 'content',
+		) as $base => $field ) {
 			$instances = get_option( 'widget_' . $base );
 			if ( ! is_array( $instances ) ) {
 				continue;

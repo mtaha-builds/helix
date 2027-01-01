@@ -86,7 +86,13 @@ final class Runner {
 				'to_version'   => $item['to'],
 				'status'       => 'running',
 				'step'         => 'backup',
-				'state'        => wp_json_encode( array( 'was_active' => (bool) $item['active'], 'risk' => $item['risk'], 'log' => array() ) ),
+				'state'        => wp_json_encode(
+					array(
+						'was_active' => (bool) $item['active'],
+						'risk' => $item['risk'],
+						'log' => array(),
+					)
+				),
 				'user_id'      => get_current_user_id(),
 				'created_at'   => $now,
 				'updated_at'   => $now,
@@ -99,7 +105,11 @@ final class Runner {
 			'info',
 			/* translators: 1: name, 2: from, 3: to */
 			sprintf( __( 'Safe update started: %1$s %2$s to %3$s', 'helix' ), $item['name'], $item['from'], $item['to'] ),
-			array( 'run_id' => $id, 'kind' => $kind, 'target' => $target )
+			array(
+				'run_id' => $id,
+				'kind' => $kind,
+				'target' => $target,
+			)
 		);
 		return self::get( $id );
 	}
@@ -232,7 +242,12 @@ final class Runner {
 			'step'    => $step,
 			'message' => $message,
 		);
-		$state['log'][]  = array( 'step' => $step, 'ok' => false, 'message' => $message, 'at' => gmdate( 'c' ) );
+		$state['log'][]  = array(
+			'step' => $step,
+			'ok' => false,
+			'message' => $message,
+			'at' => gmdate( 'c' ),
+		);
 		self::save(
 			$id,
 			array(
@@ -246,7 +261,11 @@ final class Runner {
 			'high',
 			/* translators: 1: name, 2: message */
 			sprintf( __( 'Safe update stopped: %1$s (%2$s)', 'helix' ), $row['name'], $message ),
-			array( 'run_id' => (int) $id, 'step' => $step, 'target' => $row['target'] )
+			array(
+				'run_id' => (int) $id,
+				'step' => $step,
+				'target' => $row['target'],
+			)
 		);
 		return self::get( $id );
 	}
@@ -286,7 +305,12 @@ final class Runner {
 					'bytes'     => $backup['bytes'],
 					'zip_bytes' => $backup['zip_bytes'],
 				);
-				$state['log'][]  = array( 'step' => 'backup', 'ok' => true, 'ms' => (int) ( ( microtime( true ) - $t0 ) * 1000 ), 'at' => gmdate( 'c' ) );
+				$state['log'][]  = array(
+					'step' => 'backup',
+					'ok' => true,
+					'ms' => (int) ( ( microtime( true ) - $t0 ) * 1000 ),
+					'at' => gmdate( 'c' ),
+				);
 				self::save(
 					$id,
 					array(
@@ -298,7 +322,12 @@ final class Runner {
 				break;
 			case 'precheck':
 				$state['before'] = HealthCheck::run();
-				$state['log'][]  = array( 'step' => 'precheck', 'ok' => true, 'ms' => (int) ( ( microtime( true ) - $t0 ) * 1000 ), 'at' => gmdate( 'c' ) );
+				$state['log'][]  = array(
+					'step' => 'precheck',
+					'ok' => true,
+					'ms' => (int) ( ( microtime( true ) - $t0 ) * 1000 ),
+					'at' => gmdate( 'c' ),
+				);
 				self::save(
 					$id,
 					array(
@@ -314,7 +343,12 @@ final class Runner {
 					return self::fail( $id, $state, 'update', $result->get_error_message(), $row );
 				}
 				$state['upgrade'] = $result;
-				$state['log'][]   = array( 'step' => 'update', 'ok' => true, 'ms' => (int) ( ( microtime( true ) - $t0 ) * 1000 ), 'at' => gmdate( 'c' ) );
+				$state['log'][]   = array(
+					'step' => 'update',
+					'ok' => true,
+					'ms' => (int) ( ( microtime( true ) - $t0 ) * 1000 ),
+					'at' => gmdate( 'c' ),
+				);
 				self::save(
 					$id,
 					array(
@@ -328,7 +362,12 @@ final class Runner {
 				$state['after']  = HealthCheck::run( $targets );
 				$report          = HealthCheck::compare( $state['before'], $state['after'] );
 				$state['report'] = $report;
-				$state['log'][]  = array( 'step' => 'postcheck', 'ok' => true, 'ms' => (int) ( ( microtime( true ) - $t0 ) * 1000 ), 'at' => gmdate( 'c' ) );
+				$state['log'][]  = array(
+					'step' => 'postcheck',
+					'ok' => true,
+					'ms' => (int) ( ( microtime( true ) - $t0 ) * 1000 ),
+					'at' => gmdate( 'c' ),
+				);
 				self::save(
 					$id,
 					array(
@@ -345,7 +384,11 @@ final class Runner {
 					$sev,
 					/* translators: 1: name, 2: version, 3: verdict */
 					sprintf( __( 'Updated %1$s to %2$s (%3$s)', 'helix' ), $row['name'], $row['to_version'], $report['verdict'] ),
-					array( 'run_id' => (int) $id, 'target' => $row['target'], 'verdict' => $report['verdict'] )
+					array(
+						'run_id' => (int) $id,
+						'target' => $row['target'],
+						'verdict' => $report['verdict'],
+					)
 				);
 				if ( 'broken' === $report['verdict'] && class_exists( '\Helix\Core\Notifications' ) ) {
 					\Helix\Core\Notifications::add(
@@ -376,9 +419,7 @@ final class Runner {
 	private static function upgrade( $kind, $target ) {
 		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
 		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/misc.php';
 		require_once ABSPATH . 'wp-admin/includes/plugin.php';
-		require_once ABSPATH . 'wp-admin/includes/theme.php';
 		if ( ! WP_Filesystem() ) {
 			return new \WP_Error( 'helix_fs', __( 'WordPress could not access the file system.', 'helix' ) );
 		}
@@ -443,20 +484,42 @@ final class Runner {
 		if ( self::active_run() ) {
 			return new \WP_Error( 'helix_busy', __( 'Another update is in progress.', 'helix' ), array( 'status' => 409 ) );
 		}
-		$ok = Backups::restore( $row['backup_dir'] );
-		if ( is_wp_error( $ok ) ) {
-			$ok->add_data( array( 'status' => 500 ) );
-			return $ok;
-		}
-		if ( 'plugin' === $row['kind'] && ! empty( $state['was_active'] ) ) {
+		// Record the user's CURRENT activation choice (may differ from what was
+		// active when the update ran) so we can respect a deliberate
+		// deactivation and never silently switch a plugin back on.
+		$reactivated = false;
+		$skipped     = false;
+		if ( 'plugin' === $row['kind'] ) {
 			require_once ABSPATH . 'wp-admin/includes/plugin.php';
-			if ( ! is_plugin_active( $row['target'] ) ) {
+			$was_active_before_update   = ! empty( $state['was_active'] );
+			$active_right_now           = is_plugin_active( $row['target'] );
+			$ok                         = Backups::restore( $row['backup_dir'] );
+			if ( is_wp_error( $ok ) ) {
+				$ok->add_data( array( 'status' => 500 ) );
+				return $ok;
+			}
+			// Only restore activation when BOTH were true: the plugin was active when
+			// the update ran AND it is still active now (the upgrader may have flipped
+			// it off, but the user has not). If the user deactivated it since, leave
+			// it deactivated.
+			if ( $was_active_before_update && $active_right_now && ! is_plugin_active( $row['target'] ) ) {
 				activate_plugin( $row['target'], '', false, true );
+				$reactivated = true;
+			} elseif ( $was_active_before_update && ! $active_right_now ) {
+				$skipped = true;
+			}
+		} else {
+			$ok = Backups::restore( $row['backup_dir'] );
+			if ( is_wp_error( $ok ) ) {
+				$ok->add_data( array( 'status' => 500 ) );
+				return $ok;
 			}
 		}
 		$state['rollback'] = array(
-			'at'      => gmdate( 'c' ),
-			'user_id' => get_current_user_id(),
+			'at'                     => gmdate( 'c' ),
+			'user_id'                => get_current_user_id(),
+			'reactivated'            => $reactivated,
+			'skipped_reactivation'   => $skipped,
 		);
 		self::save(
 			$id,
@@ -473,7 +536,10 @@ final class Runner {
 				'object_type' => $row['kind'],
 				'object_id'   => $row['target'],
 				'object_name' => $row['name'],
-				'details'     => array( 'version' => $row['from_version'], 'from' => $row['to_version'] ),
+				'details'     => array(
+					'version' => $row['from_version'],
+					'from' => $row['to_version'],
+				),
 			)
 		);
 		Events::emit(
@@ -481,7 +547,10 @@ final class Runner {
 			'medium',
 			/* translators: 1: name, 2: version */
 			sprintf( __( 'Rolled back %1$s to %2$s', 'helix' ), $row['name'], $row['from_version'] ),
-			array( 'run_id' => (int) $id, 'target' => $row['target'] )
+			array(
+				'run_id' => (int) $id,
+				'target' => $row['target'],
+			)
 		);
 		return self::get( $id );
 	}

@@ -165,9 +165,56 @@ class Attachments {
 		if ( ! $dir ) {
 			return new \WP_Error( 'care_upload_dir', __( 'The uploads folder is not writable.', 'helix' ), array( 'status' => 500 ) );
 		}
-		$id = bin2hex( random_bytes( 16 ) );
-		if ( ! @move_uploaded_file( $file['tmp_name'], $dir . '/' . $id . '.bin' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			return new \WP_Error( 'care_upload_move', __( 'The file could not be saved.', 'helix' ), array( 'status' => 500 ) );
+		$id     = bin2hex( random_bytes( 16 ) );
+		$target = $dir . '/' . $id . '.bin';
+
+		if ( ! function_exists( 'wp_handle_upload' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		// Route the upload to our private Care folder instead of the media library,
+		// but use the WordPress upload helper (with MIME validation) rather than
+		// raw move_uploaded_file(). The upload_dir filter scopes the rewrite to
+		// this single call.
+		$filter = static function ( $dirs ) use ( $dir ) {
+			$dirs['path']   = $dir;
+			$dirs['url']    = '';
+			$dirs['subdir'] = '';
+			$dirs['basedir'] = $dir;
+			$dirs['baseurl'] = '';
+			return $dirs;
+		};
+		add_filter( 'upload_dir', $filter, 100 );
+
+		// Rename to our deterministic .bin name via the unique-filename filter.
+		$rename_filter = static function ( $unique, $ext_ignored, $dir_ignored ) use ( $id ) {
+			return $id . '.bin';
+		};
+		add_filter( 'wp_unique_filename', $rename_filter, 100, 3 );
+
+		$result = wp_handle_upload(
+			$file,
+			array(
+				'test_form' => false,
+				'mimes'     => self::allowed(),
+			)
+		);
+
+		remove_filter( 'upload_dir', $filter, 100 );
+		remove_filter( 'wp_unique_filename', $rename_filter, 100 );
+
+		if ( ! is_array( $result ) || ! empty( $result['error'] ) || empty( $result['file'] ) ) {
+			return new \WP_Error( 'care_upload_move', isset( $result['error'] ) ? (string) $result['error'] : __( 'The file could not be saved.', 'helix' ), array( 'status' => 500 ) );
+		}
+
+		// Confirm the handler wrote to our target; if it placed the file elsewhere
+		// (e.g. a collision suffix), relocate it so later reads find it.
+		$saved = (string) $result['file'];
+		if ( wp_normalize_path( $saved ) !== wp_normalize_path( $target ) ) {
+			if ( ! @rename( $saved, $target ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.rename_rename
+				@unlink( $saved ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged, WordPress.WP.AlternativeFunctions.unlink_unlink
+				return new \WP_Error( 'care_upload_move', __( 'The file could not be saved.', 'helix' ), array( 'status' => 500 ) );
+			}
 		}
 		$meta = array(
 			'name'     => $name,

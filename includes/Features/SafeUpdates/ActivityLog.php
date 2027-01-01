@@ -260,7 +260,20 @@ final class ActivityLog {
 	 * @return void
 	 */
 	public static function on_activated_plugin( $file, $network = false ) {
-		self::log( 'plugin', 'plugin.activated', array( 'severity' => 'low', 'object_type' => 'plugin', 'object_id' => $file, 'object_name' => self::plugin_name( $file ), 'details' => array( 'version' => self::plugin_version( $file ), 'network' => (bool) $network ) ) );
+		self::log(
+			'plugin',
+			'plugin.activated',
+			array(
+				'severity' => 'low',
+				'object_type' => 'plugin',
+				'object_id' => $file,
+				'object_name' => self::plugin_name( $file ),
+				'details' => array(
+					'version' => self::plugin_version( $file ),
+					'network' => (bool) $network,
+				),
+			)
+		);
 	}
 
 	/**
@@ -271,7 +284,20 @@ final class ActivityLog {
 	 * @return void
 	 */
 	public static function on_deactivated_plugin( $file, $network = false ) {
-		self::log( 'plugin', 'plugin.deactivated', array( 'severity' => 'low', 'object_type' => 'plugin', 'object_id' => $file, 'object_name' => self::plugin_name( $file ), 'details' => array( 'version' => self::plugin_version( $file ), 'network' => (bool) $network ) ) );
+		self::log(
+			'plugin',
+			'plugin.deactivated',
+			array(
+				'severity' => 'low',
+				'object_type' => 'plugin',
+				'object_id' => $file,
+				'object_name' => self::plugin_name( $file ),
+				'details' => array(
+					'version' => self::plugin_version( $file ),
+					'network' => (bool) $network,
+				),
+			)
+		);
 	}
 
 	/**
@@ -283,7 +309,16 @@ final class ActivityLog {
 	 */
 	public static function on_deleted_plugin( $file, $deleted = true ) {
 		if ( $deleted ) {
-			self::log( 'plugin', 'plugin.deleted', array( 'severity' => 'medium', 'object_type' => 'plugin', 'object_id' => $file, 'object_name' => $file ) );
+			self::log(
+				'plugin',
+				'plugin.deleted',
+				array(
+					'severity' => 'medium',
+					'object_type' => 'plugin',
+					'object_id' => $file,
+					'object_name' => $file,
+				)
+			);
 		}
 	}
 
@@ -315,7 +350,17 @@ final class ActivityLog {
 				$items = array_filter( array( $upgrader->plugin_info() ) );
 			}
 			foreach ( $items as $file ) {
-				self::log( 'plugin', 'plugin.' . $verb, array( 'severity' => 'low', 'object_type' => 'plugin', 'object_id' => (string) $file, 'object_name' => self::plugin_name( (string) $file ), 'details' => array( 'version' => self::plugin_version( (string) $file ) ) ) );
+				self::log(
+					'plugin',
+					'plugin.' . $verb,
+					array(
+						'severity' => 'low',
+						'object_type' => 'plugin',
+						'object_id' => (string) $file,
+						'object_name' => self::plugin_name( (string) $file ),
+						'details' => array( 'version' => self::plugin_version( (string) $file ) ),
+					)
+				);
 			}
 			return;
 		}
@@ -329,7 +374,17 @@ final class ActivityLog {
 		}
 		foreach ( $items as $slug ) {
 			$theme = wp_get_theme( (string) $slug );
-			self::log( 'theme', 'theme.' . $verb, array( 'severity' => 'low', 'object_type' => 'theme', 'object_id' => (string) $slug, 'object_name' => $theme->exists() ? $theme->get( 'Name' ) : (string) $slug, 'details' => array( 'version' => $theme->exists() ? (string) $theme->get( 'Version' ) : '' ) ) );
+			self::log(
+				'theme',
+				'theme.' . $verb,
+				array(
+					'severity' => 'low',
+					'object_type' => 'theme',
+					'object_id' => (string) $slug,
+					'object_name' => $theme->exists() ? $theme->get( 'Name' ) : (string) $slug,
+					'details' => array( 'version' => $theme->exists() ? (string) $theme->get( 'Version' ) : '' ),
+				)
+			);
 		}
 	}
 
@@ -343,7 +398,17 @@ final class ActivityLog {
 	 */
 	public static function on_switch_theme( $name, $new_theme = null, $old_theme = null ) {
 		$old = $old_theme instanceof \WP_Theme ? $old_theme->get( 'Name' ) : '';
-		self::log( 'theme', 'theme.switched', array( 'severity' => 'medium', 'object_type' => 'theme', 'object_id' => $new_theme instanceof \WP_Theme ? $new_theme->get_stylesheet() : (string) $name, 'object_name' => (string) $name, 'details' => array( 'from' => (string) $old ) ) );
+		self::log(
+			'theme',
+			'theme.switched',
+			array(
+				'severity' => 'medium',
+				'object_type' => 'theme',
+				'object_id' => $new_theme instanceof \WP_Theme ? $new_theme->get_stylesheet() : (string) $name,
+				'object_name' => (string) $name,
+				'details' => array( 'from' => (string) $old ),
+			)
+		);
 	}
 
 	/**
@@ -355,7 +420,16 @@ final class ActivityLog {
 	 */
 	public static function on_deleted_theme( $stylesheet, $deleted = true ) {
 		if ( $deleted ) {
-			self::log( 'theme', 'theme.deleted', array( 'severity' => 'medium', 'object_type' => 'theme', 'object_id' => (string) $stylesheet, 'object_name' => (string) $stylesheet ) );
+			self::log(
+				'theme',
+				'theme.deleted',
+				array(
+					'severity' => 'medium',
+					'object_type' => 'theme',
+					'object_id' => (string) $stylesheet,
+					'object_name' => (string) $stylesheet,
+				)
+			);
 		}
 	}
 
@@ -366,7 +440,17 @@ final class ActivityLog {
 	 * @return void
 	 */
 	public static function on_core_updated( $version ) {
-		self::log( 'core', 'core.updated', array( 'severity' => 'medium', 'object_type' => 'core', 'object_id' => 'wordpress', 'object_name' => 'WordPress ' . $version, 'details' => array( 'version' => (string) $version ) ) );
+		self::log(
+			'core',
+			'core.updated',
+			array(
+				'severity' => 'medium',
+				'object_type' => 'core',
+				'object_id' => 'wordpress',
+				'object_name' => 'WordPress ' . $version,
+				'details' => array( 'version' => (string) $version ),
+			)
+		);
 	}
 
 	/**
@@ -377,7 +461,17 @@ final class ActivityLog {
 	 */
 	public static function on_user_register( $user_id ) {
 		$user = get_userdata( $user_id );
-		self::log( 'user', 'user.created', array( 'severity' => 'low', 'object_type' => 'user', 'object_id' => (string) $user_id, 'object_name' => $user ? $user->display_name : '', 'details' => array( 'role' => $user && $user->roles ? (string) reset( $user->roles ) : '' ) ) );
+		self::log(
+			'user',
+			'user.created',
+			array(
+				'severity' => 'low',
+				'object_type' => 'user',
+				'object_id' => (string) $user_id,
+				'object_name' => $user ? $user->display_name : '',
+				'details' => array( 'role' => $user && $user->roles ? (string) reset( $user->roles ) : '' ),
+			)
+		);
 	}
 
 	/**
@@ -388,7 +482,17 @@ final class ActivityLog {
 	 */
 	public static function on_delete_user( $user_id ) {
 		$user = get_userdata( $user_id );
-		self::log( 'user', 'user.deleted', array( 'severity' => 'medium', 'object_type' => 'user', 'object_id' => (string) $user_id, 'object_name' => $user ? $user->display_name : '', 'details' => array( 'role' => $user && $user->roles ? (string) reset( $user->roles ) : '' ) ) );
+		self::log(
+			'user',
+			'user.deleted',
+			array(
+				'severity' => 'medium',
+				'object_type' => 'user',
+				'object_id' => (string) $user_id,
+				'object_name' => $user ? $user->display_name : '',
+				'details' => array( 'role' => $user && $user->roles ? (string) reset( $user->roles ) : '' ),
+			)
+		);
 	}
 
 	/**
@@ -406,7 +510,20 @@ final class ActivityLog {
 		}
 		$user     = get_userdata( $user_id );
 		$severity = 'administrator' === $role ? 'high' : 'medium';
-		self::log( 'user', 'user.role_changed', array( 'severity' => $severity, 'object_type' => 'user', 'object_id' => (string) $user_id, 'object_name' => $user ? $user->display_name : '', 'details' => array( 'from' => implode( ', ', $old_roles ), 'to' => (string) $role ) ) );
+		self::log(
+			'user',
+			'user.role_changed',
+			array(
+				'severity' => $severity,
+				'object_type' => 'user',
+				'object_id' => (string) $user_id,
+				'object_name' => $user ? $user->display_name : '',
+				'details' => array(
+					'from' => implode( ', ', $old_roles ),
+					'to' => (string) $role,
+				),
+			)
+		);
 	}
 
 	/**
@@ -432,7 +549,21 @@ final class ActivityLog {
 			}
 			return substr( $v, 0, 200 );
 		};
-		self::log( 'option', 'option.changed', array( 'severity' => $severity, 'object_type' => 'option', 'object_id' => $option . '-' . microtime( true ), 'object_name' => (string) $option, 'details' => array( 'option' => (string) $option, 'from' => $fmt( $old ), 'to' => $fmt( $value ) ) ) );
+		self::log(
+			'option',
+			'option.changed',
+			array(
+				'severity' => $severity,
+				'object_type' => 'option',
+				'object_id' => $option . '-' . microtime( true ),
+				'object_name' => (string) $option,
+				'details' => array(
+					'option' => (string) $option,
+					'from' => $fmt( $old ),
+					'to' => $fmt( $value ),
+				),
+			)
+		);
 	}
 
 	/**
@@ -462,7 +593,20 @@ final class ActivityLog {
 		if ( '' === $action ) {
 			return;
 		}
-		self::log( 'content', $action, array( 'object_type' => $post->post_type, 'object_id' => (string) $post->ID, 'object_name' => '' !== $post->post_title ? $post->post_title : __( '(no title)', 'helix' ), 'details' => array( 'from' => (string) $old, 'to' => (string) $new, 'post_type' => $post->post_type ) ) );
+		self::log(
+			'content',
+			$action,
+			array(
+				'object_type' => $post->post_type,
+				'object_id' => (string) $post->ID,
+				'object_name' => '' !== $post->post_title ? $post->post_title : __( '(no title)', 'helix' ),
+				'details' => array(
+					'from' => (string) $old,
+					'to' => (string) $new,
+					'post_type' => $post->post_type,
+				),
+			)
+		);
 	}
 
 	/**
@@ -480,7 +624,17 @@ final class ActivityLog {
 		if ( ! $type || ( ! $type->public && ! $type->show_ui ) ) {
 			return;
 		}
-		self::log( 'content', 'content.deleted', array( 'severity' => 'low', 'object_type' => $post->post_type, 'object_id' => (string) $post->ID, 'object_name' => '' !== $post->post_title ? $post->post_title : __( '(no title)', 'helix' ), 'details' => array( 'post_type' => $post->post_type ) ) );
+		self::log(
+			'content',
+			'content.deleted',
+			array(
+				'severity' => 'low',
+				'object_type' => $post->post_type,
+				'object_id' => (string) $post->ID,
+				'object_name' => '' !== $post->post_title ? $post->post_title : __( '(no title)', 'helix' ),
+				'details' => array( 'post_type' => $post->post_type ),
+			)
+		);
 	}
 
 	/**
@@ -497,7 +651,16 @@ final class ActivityLog {
 		if ( ! preg_match( '/^(settings\.updated|feature\.toggled|maintenance\.|cleanup\.|hardening\.)/', $type ) ) {
 			return;
 		}
-		self::log( 'helix', 'helix.' . $type, array( 'severity' => isset( $event['severity'] ) ? (string) $event['severity'] : 'info', 'object_type' => 'helix', 'object_id' => $type . '-' . ( isset( $event['id'] ) ? (int) $event['id'] : 0 ), 'object_name' => isset( $event['title'] ) ? (string) $event['title'] : $type ) );
+		self::log(
+			'helix',
+			'helix.' . $type,
+			array(
+				'severity' => isset( $event['severity'] ) ? (string) $event['severity'] : 'info',
+				'object_type' => 'helix',
+				'object_id' => $type . '-' . ( isset( $event['id'] ) ? (int) $event['id'] : 0 ),
+				'object_name' => isset( $event['title'] ) ? (string) $event['title'] : $type,
+			)
+		);
 	}
 
 	/* ---------------------------------------------------------------- queries */
@@ -674,7 +837,15 @@ final class ActivityLog {
 		$page = 1;
 		$done = 0;
 		do {
-			$res = self::query( array_merge( $args, array( 'page' => $page, 'per_page' => 200 ) ) );
+			$res = self::query(
+				array_merge(
+					$args,
+					array(
+						'page' => $page,
+						'per_page' => 200,
+					)
+				)
+			);
 			foreach ( $res['items'] as $r ) {
 				$line = array( $r['id'], gmdate( 'Y-m-d H:i:s', strtotime( $r['created_at'] ) ), $r['category'], $r['action'], $r['severity'], $r['user_id'], $r['user_name'], $r['user_role'], $r['object_type'], $r['object_id'], $r['object_name'], $r['count'], $r['source'], wp_json_encode( $r['details'] ) );
 				// Neutralise spreadsheet formulas.

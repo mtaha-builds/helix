@@ -358,7 +358,15 @@ final class Service {
 				);
 			}
 		}
-		Events::emit( 'a11y_fix.undone', 'info', __( 'A Helix change was undone', 'helix' ), array( 'log' => (int) $log['id'], 'action' => $log['action'] ) );
+		Events::emit(
+			'a11y_fix.undone',
+			'info',
+			__( 'A Helix change was undone', 'helix' ),
+			array(
+				'log' => (int) $log['id'],
+				'action' => $log['action'],
+			)
+		);
 		return array(
 			'undone' => (int) $log['id'],
 			'image'  => (int) $log['image_id'] && Repository::image( (int) $log['image_id'] ) ? self::image_to_api( Repository::image( (int) $log['image_id'] ) ) : null,

@@ -114,7 +114,14 @@ final class Runner {
 			return new \WP_Error( 'helix_backups_record', __( 'Could not create the backup record. Open Helix once as an administrator so its tables are installed.', 'helix' ), array( 'status' => 500 ) );
 		}
 		if ( '' === Storage::archive_dir( $archive['uid'] ) ) {
-			Archives::update( $archive['id'], array( 'status' => 'failed', 'error' => __( 'The uploads folder is not writable, so no backup folder could be created.', 'helix' ), 'finished_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+			Archives::update(
+				$archive['id'],
+				array(
+					'status' => 'failed',
+					'error' => __( 'The uploads folder is not writable, so no backup folder could be created.', 'helix' ),
+					'finished_at' => gmdate( 'Y-m-d H:i:s' ),
+				)
+			);
 			return new \WP_Error( 'helix_backups_storage', __( 'The uploads folder is not writable, so no backup folder could be created.', 'helix' ), array( 'status' => 500 ) );
 		}
 		$job = Jobs::start(
@@ -127,11 +134,26 @@ final class Runner {
 			)
 		);
 		if ( is_wp_error( $job ) ) {
-			Archives::update( $archive['id'], array( 'status' => 'failed', 'error' => $job->get_error_message(), 'finished_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+			Archives::update(
+				$archive['id'],
+				array(
+					'status' => 'failed',
+					'error' => $job->get_error_message(),
+					'finished_at' => gmdate( 'Y-m-d H:i:s' ),
+				)
+			);
 			return $job;
 		}
 		Archives::update( $archive['id'], array( 'job_id' => $job ) );
-		Events::emit( 'backups.started', 'info', sprintf( /* translators: %s: backup number */ __( 'Backup %s started', 'helix' ), Archives::number( $archive['id'] ) ), array( 'kind' => $kind, 'trigger' => $trigger ) );
+		Events::emit(
+			'backups.started',
+			'info',
+			sprintf( /* translators: %s: backup number */ __( 'Backup %s started', 'helix' ), Archives::number( $archive['id'] ) ),
+			array(
+				'kind' => $kind,
+				'trigger' => $trigger,
+			)
+		);
 		return array(
 			'job'     => Jobs::status( $job ),
 			'archive' => Archives::to_api( Archives::get( $archive['id'] ) ),
@@ -149,10 +171,16 @@ final class Runner {
 	public static function handle( $cursor, array $args, $deadline ) {
 		$archive = Archives::get( isset( $args['archive'] ) ? (int) $args['archive'] : 0 );
 		if ( ! $archive ) {
-			return array( 'done' => true, 'message' => __( 'The backup record was removed.', 'helix' ) );
+			return array(
+				'done' => true,
+				'message' => __( 'The backup record was removed.', 'helix' ),
+			);
 		}
 		if ( 'running' !== $archive['status'] ) {
-			return array( 'done' => true, 'message' => __( 'Backup stopped.', 'helix' ) );
+			return array(
+				'done' => true,
+				'message' => __( 'Backup stopped.', 'helix' ),
+			);
 		}
 		$dir = Storage::archive_dir( $archive['uid'] );
 		$c   = is_array( $cursor ) ? $cursor : array( 'phase' => 'db' );
@@ -230,7 +258,11 @@ final class Runner {
 					}
 					self::write_manifest( $c, $archive, $dir, $args );
 					$c['phase'] = '' !== (string) $args['dest'] ? 'upload' : 'finish';
-					$c['up']    = array( 'i' => 0, 'st' => array(), 'results' => array() );
+					$c['up']    = array(
+						'i' => 0,
+						'st' => array(),
+						'results' => array(),
+					);
 					break;
 				case 'upload':
 					$r = self::upload_step( $c, $archive, $dir, (string) $args['dest'], $deadline );
@@ -465,7 +497,16 @@ final class Runner {
 		Retention::apply( $feature->settings() );
 		$size = isset( $c['hash'] ) ? array_sum( wp_list_pluck( array_values( $c['hash'] ), 1 ) ) : 0;
 		$msg  = sprintf( /* translators: 1: number, 2: size */ __( 'Backup %1$s finished (%2$s).', 'helix' ), Archives::number( $archive['id'] ), size_format( $size, 1 ) );
-		Events::emit( 'backups.completed', 'info', $msg, array( 'kind' => $args['kind'], 'size' => $size, 'destination' => $dest ) );
+		Events::emit(
+			'backups.completed',
+			'info',
+			$msg,
+			array(
+				'kind' => $args['kind'],
+				'size' => $size,
+				'destination' => $dest,
+			)
+		);
 		return array(
 			'cursor'   => $c,
 			'done'     => true,
@@ -504,7 +545,15 @@ final class Runner {
 			)
 		);
 		$title = sprintf( /* translators: %s: number */ __( 'Backup %s could not be copied off-site', 'helix' ), Archives::number( $archive['id'] ) );
-		Events::emit( 'backups.upload_failed', 'high', $title, array( 'error' => $message, 'destination' => $dest ) );
+		Events::emit(
+			'backups.upload_failed',
+			'high',
+			$title,
+			array(
+				'error' => $message,
+				'destination' => $dest,
+			)
+		);
 		Notifications::add(
 			array(
 				'type'     => 'backups.failed',

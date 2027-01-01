@@ -427,7 +427,7 @@ class FilesModule extends Module {
 			'wp_config_orig'  => array( site_url( '/wp-config.php.orig' ), __( 'A wp-config.php backup is publicly downloadable', 'helix' ), 'critical' ),
 			'wp_config_src'   => array( site_url( '/wp-config.php' ), __( 'wp-config.php is served as source code', 'helix' ), 'critical' ),
 			'readme'          => array( site_url( '/readme.html' ), __( 'readme.html is publicly accessible', 'helix' ), 'low' ),
-			'install'         => array( site_url( '/wp-admin/install.php' ), __( 'The WordPress installer is reachable', 'helix' ), 'critical' ),
+			'install'         => array( admin_url( 'install.php' ), __( 'The WordPress installer is reachable', 'helix' ), 'critical' ),
 		);
 		return array_filter(
 			$probes,

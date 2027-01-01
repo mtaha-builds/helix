@@ -85,7 +85,12 @@ class Module extends BaseModule {
 					->pillar( 'content' )
 					->confidence( 'confirmed' )
 					->description( __( 'WordPress lets you choose a privacy policy page under Settings > Privacy. None is set, or the chosen page is not published. Most privacy laws require one, and the cookie banner links to it.', 'helix' ) )
-					->evidence( array( 'wp_page_for_privacy_policy' => $id, 'status' => $id ? get_post_status( $id ) : 'none' ) )
+					->evidence(
+						array(
+							'wp_page_for_privacy_policy' => $id,
+							'status' => $id ? get_post_status( $id ) : 'none',
+						)
+					)
 					->recommendation(
 						array(
 							'what'     => __( 'Publish a privacy policy and select it in Settings > Privacy.', 'helix' ),
@@ -112,7 +117,12 @@ class Module extends BaseModule {
 					->pillar( 'reliability' )
 					->confidence( 'confirmed' )
 					->description( __( 'These tickets are still open and their first response or resolution time has passed the target in the support policy.', 'helix' ) )
-					->evidence( array( 'breached' => $counts['breached'], 'open' => $counts['open'] + $counts['pending'] + $counts['waiting'] ) )
+					->evidence(
+						array(
+							'breached' => $counts['breached'],
+							'open' => $counts['open'] + $counts['pending'] + $counts['waiting'],
+						)
+					)
 					->recommendation(
 						array(
 							'what'     => __( 'Reply to or resolve the overdue tickets, or ask the agency for an update.', 'helix' ),
@@ -159,7 +169,12 @@ class Module extends BaseModule {
 					->pillar( 'content' )
 					->confidence( 'confirmed' )
 					->description( __( 'Plugins, embeds and tracking tags change over time. A scan older than 90 days may miss new cookies, so the cookie table and banner may be out of date.', 'helix' ) )
-					->evidence( array( 'last_scan' => $scan['finished_at'], 'age_days' => $age ) )
+					->evidence(
+						array(
+							'last_scan' => $scan['finished_at'],
+							'age_days' => $age,
+						)
+					)
 					->recommendation(
 						array(
 							'what'     => __( 'Run a new cookie scan and review new cookies before updating the policy.', 'helix' ),

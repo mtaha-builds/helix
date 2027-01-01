@@ -191,7 +191,13 @@ class Feature extends BaseFeature {
 	 */
 	public static function cron_integrity() {
 		if ( Integrity::has_baseline() ) {
-			Jobs::start( Integrity::JOB, array( 'mode' => 'compare', 'trigger' => 'cron' ) );
+			Jobs::start(
+				Integrity::JOB,
+				array(
+					'mode' => 'compare',
+					'trigger' => 'cron',
+				)
+			);
 		}
 	}
 

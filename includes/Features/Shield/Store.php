@@ -136,7 +136,7 @@ final class Store {
 		if ( '' !== $ip && self::count_ip_since( $ip, 3600 ) >= self::MAX_PER_IP_HOUR ) {
 			return 0;
 		}
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 		$row = array(
 			'created_at' => gmdate( 'Y-m-d H:i:s' ),
 			'ip'         => substr( $ip, 0, 45 ),

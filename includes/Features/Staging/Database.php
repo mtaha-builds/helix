@@ -97,9 +97,14 @@ final class Database {
 			return array();
 		}
 		$rows = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $prefix ) . '%' ) );
-		return array_values( array_filter( (array) $rows, function ( $t ) {
-			return (bool) preg_match( '/^[A-Za-z0-9_$\-]+$/', $t );
-		} ) );
+		return array_values(
+			array_filter(
+				(array) $rows,
+				function ( $t ) {
+					return (bool) preg_match( '/^[A-Za-z0-9_$\-]+$/', $t );
+				}
+			)
+		);
 	}
 
 	/**

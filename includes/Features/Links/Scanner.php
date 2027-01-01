@@ -401,4 +401,3 @@ final class Scanner {
 		return sprintf( __( 'Checking links: %1$d of %2$d', 'helix' ), (int) $c['checked'], (int) $c['check_total'] );
 	}
 }
-

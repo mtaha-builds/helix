@@ -21,13 +21,48 @@ final class Destinations {
 	 * S3 provider presets (endpoint template, path style, region hint).
 	 */
 	const PRESETS = array(
-		'aws'          => array( 'label' => 'Amazon S3', 'endpoint' => 's3.{region}.amazonaws.com', 'path_style' => false, 'region' => 'us-east-1' ),
-		'b2'           => array( 'label' => 'Backblaze B2', 'endpoint' => 's3.{region}.backblazeb2.com', 'path_style' => false, 'region' => 'us-west-004' ),
-		'wasabi'       => array( 'label' => 'Wasabi', 'endpoint' => 's3.{region}.wasabisys.com', 'path_style' => false, 'region' => 'us-east-1' ),
-		'r2'           => array( 'label' => 'Cloudflare R2', 'endpoint' => '{account}.r2.cloudflarestorage.com', 'path_style' => true, 'region' => 'auto' ),
-		'digitalocean' => array( 'label' => 'DigitalOcean Spaces', 'endpoint' => '{region}.digitaloceanspaces.com', 'path_style' => false, 'region' => 'nyc3' ),
-		'minio'        => array( 'label' => 'MinIO', 'endpoint' => '', 'path_style' => true, 'region' => 'us-east-1' ),
-		'other'        => array( 'label' => 'Other S3-compatible', 'endpoint' => '', 'path_style' => true, 'region' => 'us-east-1' ),
+		'aws'          => array(
+			'label' => 'Amazon S3',
+			'endpoint' => 's3.{region}.amazonaws.com',
+			'path_style' => false,
+			'region' => 'us-east-1',
+		),
+		'b2'           => array(
+			'label' => 'Backblaze B2',
+			'endpoint' => 's3.{region}.backblazeb2.com',
+			'path_style' => false,
+			'region' => 'us-west-004',
+		),
+		'wasabi'       => array(
+			'label' => 'Wasabi',
+			'endpoint' => 's3.{region}.wasabisys.com',
+			'path_style' => false,
+			'region' => 'us-east-1',
+		),
+		'r2'           => array(
+			'label' => 'Cloudflare R2',
+			'endpoint' => '{account}.r2.cloudflarestorage.com',
+			'path_style' => true,
+			'region' => 'auto',
+		),
+		'digitalocean' => array(
+			'label' => 'DigitalOcean Spaces',
+			'endpoint' => '{region}.digitaloceanspaces.com',
+			'path_style' => false,
+			'region' => 'nyc3',
+		),
+		'minio'        => array(
+			'label' => 'MinIO',
+			'endpoint' => '',
+			'path_style' => true,
+			'region' => 'us-east-1',
+		),
+		'other'        => array(
+			'label' => 'Other S3-compatible',
+			'endpoint' => '',
+			'path_style' => true,
+			'region' => 'us-east-1',
+		),
 	);
 
 	/**

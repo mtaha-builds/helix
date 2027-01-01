@@ -24,9 +24,13 @@ final class Registry {
 	const DATA_DIR = 'helix-staging-data';
 
 	/**
-	 * Most staging copies at once.
+	 * No cap at all on the number of staging copies. Kept only because
+	 * existing call sites reference the constant; its value is PHP_INT_MAX so
+	 * any code that still compares against it is effectively unbounded.
+	 *
+	 * @deprecated 2.0.0 No replacement; there is no Helix-imposed limit.
 	 */
-	const MAX_SITES = 3;
+	const MAX_SITES = PHP_INT_MAX;
 
 	/**
 	 * All sites keyed by name.
@@ -99,23 +103,55 @@ final class Registry {
 	}
 
 	/**
-	 * First free table prefix hlxstg<N>_ (N = 1..9) not used by a record or an existing table.
+	 * First free table prefix `hlxstg<N>_` not already taken by a staging
+	 * record, by an orphaned Helix table in the database, or by the live
+	 * site's own prefix.
 	 *
-	 * @return string '' when none is free.
+	 * No artificial limit on N: the loop walks forward and returns the
+	 * first unused prefix. Exit conditions:
+	 *
+	 *  - `SHOW TABLES` fails (database error): returns '' so Builder::start
+	 *    can surface a clear error through WP_Error rather than looping
+	 *    forever on a transient DB problem.
+	 *  - `$wpdb` is not available: returns '' for the same reason.
+	 *  - Counter overflow of PHP_INT_MAX: returns '' (safety net, not
+	 *    reachable in practice).
+	 *
+	 * A truthy `SHOW TABLES` result means an orphaned set of staging tables
+	 * still exists with that prefix even though the registry does not list
+	 * the copy (for example, a deletion that removed the record but not the
+	 * tables). The loop skips such prefixes and tries the next N; it never
+	 * hands back a prefix that is already backed by real tables.
+	 *
+	 * @return string '' only on database error or counter overflow.
 	 */
 	public static function free_prefix() {
 		global $wpdb;
+		if ( ! is_object( $wpdb ) ) {
+			return '';
+		}
 		$used = array();
 		foreach ( self::sites() as $s ) {
-			$used[] = isset( $s['prefix'] ) ? $s['prefix'] : '';
+			$used[] = isset( $s['prefix'] ) ? (string) $s['prefix'] : '';
 		}
-		for ( $n = 1; $n <= 9; $n++ ) {
+		for ( $n = 1; $n < PHP_INT_MAX; $n++ ) {
 			$p = 'hlxstg' . $n . '_';
 			if ( in_array( $p, $used, true ) || 0 === strpos( $wpdb->prefix, $p ) ) {
 				continue;
 			}
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $p ) . '%' ) );
+			$prev_error    = isset( $wpdb->last_error ) ? (string) $wpdb->last_error : '';
+			$wpdb->last_error = '';
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+			$exists           = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $p ) . '%' ) );
+			$after_error      = isset( $wpdb->last_error ) ? (string) $wpdb->last_error : '';
+			// Restore any prior error context so we do not hide unrelated errors.
+			$wpdb->last_error = '' !== $after_error ? $after_error : $prev_error;
+			if ( '' !== $after_error ) {
+				// Database is not answering reliably — bail out so the caller
+				// can show the operator a specific error instead of silently
+				// looping forever.
+				return '';
+			}
 			if ( ! $exists ) {
 				return $p;
 			}

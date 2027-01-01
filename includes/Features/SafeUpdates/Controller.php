@@ -40,17 +40,48 @@ class Controller extends BaseController {
 	 */
 	public function register_routes() {
 		$filters = array(
-			'category' => array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ),
-			'severity' => array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ),
-			'user'     => array( 'type' => 'integer', 'minimum' => 0 ),
-			'q'        => array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ),
-			'since'    => array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ),
-			'until'    => array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ),
+			'category' => array(
+				'type' => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+			),
+			'severity' => array(
+				'type' => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+			),
+			'user'     => array(
+				'type' => 'integer',
+				'minimum' => 0,
+			),
+			'q'        => array(
+				'type' => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+			),
+			'since'    => array(
+				'type' => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+			),
+			'until'    => array(
+				'type' => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+			),
 		);
 		$paging  = array(
-			'page'     => array( 'type' => 'integer', 'default' => 1, 'minimum' => 1 ),
-			'per_page' => array( 'type' => 'integer', 'default' => 50, 'minimum' => 1, 'maximum' => 200 ),
-			'order'    => array( 'type' => 'string', 'enum' => array( 'asc', 'desc' ), 'default' => 'desc' ),
+			'page'     => array(
+				'type' => 'integer',
+				'default' => 1,
+				'minimum' => 1,
+			),
+			'per_page' => array(
+				'type' => 'integer',
+				'default' => 50,
+				'minimum' => 1,
+				'maximum' => 200,
+			),
+			'order'    => array(
+				'type' => 'string',
+				'enum' => array( 'asc', 'desc' ),
+				'default' => 'desc',
+			),
 		);
 		$this->route( '/safe-updates/summary', 'GET', array( $this, 'summary' ) );
 		$this->route( '/safe-updates/activity', 'GET', array( $this, 'activity' ), array_merge( $filters, $paging ) );
@@ -61,10 +92,26 @@ class Controller extends BaseController {
 			'GET',
 			array( $this, 'timeline' ),
 			array(
-				'before'   => array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ),
-				'per_page' => array( 'type' => 'integer', 'default' => 40, 'minimum' => 5, 'maximum' => 100 ),
-				'sources'  => array( 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ),
-				'days'     => array( 'type' => 'integer', 'default' => 90, 'minimum' => 1, 'maximum' => 365 ),
+				'before'   => array(
+					'type' => 'string',
+					'sanitize_callback' => 'sanitize_text_field',
+				),
+				'per_page' => array(
+					'type' => 'integer',
+					'default' => 40,
+					'minimum' => 5,
+					'maximum' => 100,
+				),
+				'sources'  => array(
+					'type' => 'string',
+					'sanitize_callback' => 'sanitize_text_field',
+				),
+				'days'     => array(
+					'type' => 'integer',
+					'default' => 90,
+					'minimum' => 1,
+					'maximum' => 365,
+				),
 			)
 		);
 		$this->route(
@@ -72,8 +119,16 @@ class Controller extends BaseController {
 			'GET',
 			array( $this, 'before' ),
 			array(
-				'source' => array( 'type' => 'string', 'required' => true, 'enum' => array( 'activity', 'event', 'error' ) ),
-				'id'     => array( 'type' => 'integer', 'required' => true, 'minimum' => 1 ),
+				'source' => array(
+					'type' => 'string',
+					'required' => true,
+					'enum' => array( 'activity', 'event', 'error' ),
+				),
+				'id'     => array(
+					'type' => 'integer',
+					'required' => true,
+					'minimum' => 1,
+				),
 			)
 		);
 		$this->route( '/safe-updates/updates', 'GET', array( $this, 'updates' ) );
@@ -83,8 +138,17 @@ class Controller extends BaseController {
 			'GET',
 			array( $this, 'runs' ),
 			array(
-				'page'     => array( 'type' => 'integer', 'default' => 1, 'minimum' => 1 ),
-				'per_page' => array( 'type' => 'integer', 'default' => 20, 'minimum' => 1, 'maximum' => 100 ),
+				'page'     => array(
+					'type' => 'integer',
+					'default' => 1,
+					'minimum' => 1,
+				),
+				'per_page' => array(
+					'type' => 'integer',
+					'default' => 20,
+					'minimum' => 1,
+					'maximum' => 100,
+				),
 			)
 		);
 		$this->route(
@@ -92,9 +156,20 @@ class Controller extends BaseController {
 			'POST',
 			array( $this, 'start' ),
 			array(
-				'kind'    => array( 'type' => 'string', 'required' => true, 'enum' => array( 'plugin', 'theme' ) ),
-				'target'  => array( 'type' => 'string', 'required' => true, 'sanitize_callback' => array( __CLASS__, 'clean_target' ) ),
-				'confirm' => array( 'type' => 'boolean', 'required' => true ),
+				'kind'    => array(
+					'type' => 'string',
+					'required' => true,
+					'enum' => array( 'plugin', 'theme' ),
+				),
+				'target'  => array(
+					'type' => 'string',
+					'required' => true,
+					'sanitize_callback' => array( __CLASS__, 'clean_target' ),
+				),
+				'confirm' => array(
+					'type' => 'boolean',
+					'required' => true,
+				),
 			)
 		);
 		$this->route( '/safe-updates/runs/(?P<id>\d+)', 'GET', array( $this, 'run' ) );
@@ -103,7 +178,12 @@ class Controller extends BaseController {
 			'/safe-updates/runs/(?P<id>\d+)/rollback',
 			'POST',
 			array( $this, 'rollback' ),
-			array( 'confirm' => array( 'type' => 'boolean', 'required' => true ) )
+			array(
+				'confirm' => array(
+					'type' => 'boolean',
+					'required' => true,
+				),
+			)
 		);
 	}
 

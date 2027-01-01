@@ -272,7 +272,10 @@ class RestController extends Controller {
 				$args['page']     = $page;
 				list( $items, $total ) = Repository::query( $args );
 				foreach ( $items as $it ) {
-					$first   = isset( $it['sources'][0] ) ? $it['sources'][0] : array( 'title' => '', 'anchor' => '' );
+					$first   = isset( $it['sources'][0] ) ? $it['sources'][0] : array(
+						'title' => '',
+						'anchor' => '',
+					);
 					$lines[] = implode(
 						',',
 						array_map(

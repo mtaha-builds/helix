@@ -370,7 +370,7 @@ final class Hardening {
 				'risk'     => 'medium',
 				'risk_text' => __( 'Breaks Jetpack, the old WordPress mobile apps and desktop blogging tools that publish through XML-RPC.', 'helix' ),
 				'snippets' => array(
-					array( 'apache', ".htaccess", "<Files xmlrpc.php>\n\tRequire all denied\n</Files>" ),
+					array( 'apache', '.htaccess', "<Files xmlrpc.php>\n\tRequire all denied\n</Files>" ),
 					array( 'nginx', 'nginx', "location = /xmlrpc.php {\n\tdeny all;\n}" ),
 				),
 				'snippet_note' => $wpcom_note,
@@ -560,7 +560,13 @@ final class Hardening {
 						'note' => __( 'Jetpack brute-force protection is active.', 'helix' ),
 					);
 				}
-				foreach ( array( 'LLAR\\Core\\LimitLoginAttempts' => 'Limit Login Attempts Reloaded', 'Limit_Login_Attempts' => 'Limit Login Attempts', 'wordfence' => 'Wordfence', 'ITSEC_Core' => 'Solid Security', 'AIO_WP_Security' => 'All In One WP Security' ) as $class => $name ) {
+				foreach ( array(
+					'LLAR\\Core\\LimitLoginAttempts' => 'Limit Login Attempts Reloaded',
+					'Limit_Login_Attempts' => 'Limit Login Attempts',
+					'wordfence' => 'Wordfence',
+					'ITSEC_Core' => 'Solid Security',
+					'AIO_WP_Security' => 'All In One WP Security',
+				) as $class => $name ) {
 					if ( class_exists( $class, false ) ) {
 						return array(
 							'by'   => 'plugin',

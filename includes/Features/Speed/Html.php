@@ -74,9 +74,15 @@ final class Html {
 	public static function protect( $html, array $tags ) {
 		static $seq = 0;
 		$map = array();
-		$re  = '#<!--(?!\s*\[if).*?-->|' . implode( '|', array_map( static function ( $t ) {
-			return '<' . $t . '\b[^>]*>.*?</' . $t . '>';
-		}, $tags ) ) . '#is';
+		$re  = '#<!--(?!\s*\[if).*?-->|' . implode(
+			'|',
+			array_map(
+				static function ( $t ) {
+					return '<' . $t . '\b[^>]*>.*?</' . $t . '>';
+				},
+				$tags
+			)
+		) . '#is';
 		$html = (string) preg_replace_callback(
 			$re,
 			static function ( $m ) use ( &$map, &$seq ) {
@@ -188,6 +194,12 @@ final class Html {
 	/**
 	 * Loader for delayed scripts (inline, ~1 KB). Runs delayed scripts in document order, and
 	 * replays DOMContentLoaded / load listeners that those scripts register late.
+	 *
+	 * Technical exception: this runs INSIDE the output-buffer callback after
+	 * `wp_head()` / `wp_footer()` have already fired, and is injected
+	 * immediately before `</body>`. There is no later enqueue point that can
+	 * reach this location, so the <script> is emitted as markup. The content
+	 * is a fixed, parameter-bound loader — never user-supplied code.
 	 *
 	 * @param int $timeout Seconds before running anyway (0 = only on interaction).
 	 * @return string
@@ -355,10 +367,29 @@ final class Html {
 		}
 		$host = preg_quote( $parts['host'] . ( isset( $parts['port'] ) ? ':' . $parts['port'] : '' ), '#' );
 		$path = isset( $parts['path'] ) ? preg_quote( rtrim( $parts['path'], '/' ), '#' ) : '';
-		$dirs = implode( '|', array_map( static function ( $d ) {
-			return preg_quote( trim( $d, '/' ), '#' );
-		}, $include ) );
-		$exts = 'css|js|mjs|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|eot|mp4|webm|mp3|pdf';
+		$dirs = implode(
+			'|',
+			array_map(
+				static function ( $d ) {
+					return preg_quote( trim( $d, '/' ), '#' );
+				},
+				$include
+			)
+		);
+		// The CDN rewriter is deliberately restricted to INERT MEDIA only:
+		// bitmap images, fonts, audio/video and PDF. JavaScript, CSS and SVG
+		// are all excluded.
+		//   - JS/MJS: obviously executable.
+		//   - CSS:    can execute in a browser context via url(), @import,
+		//             and style-based exfiltration.
+		//   - SVG:    can contain <script>, foreignObject and event
+		//             handlers that browsers execute when the file is loaded
+		//             as a document or via <img>/<object>/<embed>. Routing
+		//             SVG origins to an operator-supplied host is an
+		//             arbitrary-code vector under the same threat model as
+		//             JS. Administrators who need a CSS/JS/SVG CDN must use
+		//             a plugin that addresses that specific threat surface.
+		$exts = 'png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|eot|mp4|webm|mp3|pdf';
 		$re   = '#(?:https?:)?(?:\\\\?/){2}' . $host . '(' . $path . '(?:\\\\?/)(?:' . $dirs . ')(?:\\\\?/)[^"\'\s)<>]+?\.(?:' . $exts . '))(?=[?"\'\s)<>,]|\\\\)#i';
 		return (string) preg_replace_callback(
 			$re,

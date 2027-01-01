@@ -69,7 +69,7 @@ final class Rum {
 		if ( is_admin() || wp_doing_ajax() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
 			return;
 		}
-		add_action( 'wp_footer', array( __CLASS__, 'print_snippet' ), 99 );
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_snippet' ), 99 );
 	}
 
 	/**
@@ -105,27 +105,33 @@ final class Rum {
 	 *
 	 * @return void
 	 */
-	public static function print_snippet() {
+	public static function enqueue_snippet() {
 		if ( is_user_logged_in() || is_feed() || is_embed() || is_preview() || is_customize_preview() || Profiler::active() ) {
 			return;
 		}
-		$file = __DIR__ . '/rum.js';
-		if ( ! is_readable( $file ) ) {
+		$rel = 'includes/Features/PerformanceLab/rum.js';
+		$abs = HELIX_DIR . $rel;
+		if ( ! is_readable( $abs ) ) {
 			return;
 		}
-		$code   = trim( (string) file_get_contents( $file ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$handle = 'helix-rum';
+		wp_register_script(
+			$handle,
+			HELIX_URL . $rel,
+			array(),
+			HELIX_VERSION,
+			array( 'in_footer' => true, 'strategy' => 'async' )
+		);
 		$sample = max( 1, min( 100, (int) self::$feature->setting( 'rum_sample', 10 ) ) );
 		$config = array(
 			'u' => esc_url_raw( rest_url( 'helix/v1/performance-lab/rum' ) ),
 			's' => $sample,
 			't' => self::template(),
 		);
-		$js = 'window.helixRum=' . wp_json_encode( $config ) . ';' . $code;
-		if ( function_exists( 'wp_print_inline_script_tag' ) ) {
-			wp_print_inline_script_tag( $js, array( 'id' => 'helix-rum' ) );
-		} else {
-			echo '<script id="helix-rum">' . $js . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static file + JSON.
-		}
+		// wp_localize_script queues the data BEFORE the enqueued script loads,
+		// which matches the previous execution order (config → rum.js).
+		wp_add_inline_script( $handle, 'window.helixRum=' . wp_json_encode( $config ) . ';', 'before' );
+		wp_enqueue_script( $handle );
 	}
 
 	/**

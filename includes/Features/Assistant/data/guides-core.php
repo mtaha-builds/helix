@@ -203,7 +203,7 @@ return array(
 			__( 'If no server cron exists, ask your host to add one (every 5 minutes is typical) or remove DISABLE_WP_CRON.', 'helix' ),
 			__( 'Check Helix → Issues, filtered to Cron for overdue events after an hour.', 'helix' ),
 		),
-		'c'  => "*/5 * * * * curl -s https://example.com/wp-cron.php?doing_wp_cron > /dev/null 2>&1",
+		'c'  => '*/5 * * * * curl -s https://example.com/wp-cron.php?doing_wp_cron > /dev/null 2>&1',
 		'l'  => 'bash',
 		'd'  => array( 'cron', 'cronhook' ),
 		'e'  => 'hour',

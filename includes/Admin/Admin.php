@@ -103,7 +103,10 @@ class Admin {
 			self::MENU_SLUG,
 			$render,
 			'dashicons-heart',
-			3.1
+			// Placed just below Tools and just above Settings so the plugin
+			// integrates into the existing WordPress admin hierarchy instead of
+			// competing with Posts / Media / Pages.
+			76.1
 		);
 		if ( $hook ) {
 			self::$hooks[ $hook ] = 'dashboard';

@@ -23,7 +23,11 @@ if ( defined( 'HELIX_VERSION' ) ) {
 }
 
 define( 'HELIX_VERSION', '2.0.0' );
-define( 'HELIX_DB_VERSION', '3' );
+// 4: Renamed malware_actions.stored → stored_path (the previous column name
+// collided with a MySQL reserved word in some environments). Bumping this
+// forces dbDelta to re-evaluate the schema on upgrade so existing installs
+// receive the new column without any manual intervention.
+define( 'HELIX_DB_VERSION', '4' );
 define( 'HELIX_FILE', __FILE__ );
 define( 'HELIX_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HELIX_URL', plugin_dir_url( __FILE__ ) );

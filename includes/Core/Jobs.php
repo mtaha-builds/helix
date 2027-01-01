@@ -165,7 +165,13 @@ final class Jobs {
 		if ( ! $row || in_array( $row['status'], array( 'done', 'failed', 'cancelled' ), true ) ) {
 			return false;
 		}
-		self::save( $id, array( 'status' => 'cancelled', 'finished_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+		self::save(
+			$id,
+			array(
+				'status' => 'cancelled',
+				'finished_at' => gmdate( 'Y-m-d H:i:s' ),
+			)
+		);
 		wp_clear_scheduled_hook( self::CRON_HOOK, array( $id ) );
 		return true;
 	}
@@ -202,7 +208,14 @@ final class Jobs {
 			// Handler not registered on this request (feature disabled?): fail after the stale window.
 			delete_transient( $lock );
 			if ( strtotime( $row['updated_at'] . ' UTC' ) < time() - self::STALE_SECONDS ) {
-				self::save( $id, array( 'status' => 'failed', 'message' => __( 'Job handler is not available.', 'helix' ), 'finished_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+				self::save(
+					$id,
+					array(
+						'status' => 'failed',
+						'message' => __( 'Job handler is not available.', 'helix' ),
+						'finished_at' => gmdate( 'Y-m-d H:i:s' ),
+					)
+				);
 				wp_clear_scheduled_hook( self::CRON_HOOK, array( $id ) );
 			}
 			return self::status( $id );
@@ -214,7 +227,14 @@ final class Jobs {
 			$out = is_array( $out ) ? $out : array( 'done' => true );
 		} catch ( \Throwable $e ) {
 			delete_transient( $lock );
-			self::save( $id, array( 'status' => 'failed', 'message' => substr( $e->getMessage(), 0, 250 ), 'finished_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+			self::save(
+				$id,
+				array(
+					'status' => 'failed',
+					'message' => substr( $e->getMessage(), 0, 250 ),
+					'finished_at' => gmdate( 'Y-m-d H:i:s' ),
+				)
+			);
 			wp_clear_scheduled_hook( self::CRON_HOOK, array( $id ) );
 			Events::emit( 'job.failed', 'medium', sprintf( /* translators: %s: job type */ __( 'Background job failed: %s', 'helix' ), $type ), array( 'job' => $id ) );
 			return self::status( $id );

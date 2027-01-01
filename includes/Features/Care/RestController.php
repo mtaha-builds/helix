@@ -74,7 +74,12 @@ class RestController extends Controller {
 	 */
 	private function team() {
 		$out = array();
-		foreach ( get_users( array( 'number' => 200, 'fields' => array( 'ID', 'display_name' ) ) ) as $u ) {
+		foreach ( get_users(
+			array(
+				'number' => 200,
+				'fields' => array( 'ID', 'display_name' ),
+			)
+		) as $u ) {
 			if ( user_can( (int) $u->ID, 'helix_manage' ) ) {
 				$out[] = array(
 					'id'     => (int) $u->ID,
@@ -139,7 +144,15 @@ class RestController extends Controller {
 	 */
 	public function tickets( $r ) {
 		if ( ! Tickets::ready() ) {
-			return $this->ok( array( 'items' => array(), 'total' => 0, 'page' => 1, 'per_page' => 25, 'pages' => 0 ) );
+			return $this->ok(
+				array(
+					'items' => array(),
+					'total' => 0,
+					'page' => 1,
+					'per_page' => 25,
+					'pages' => 0,
+				)
+			);
 		}
 		$q = array(
 			'view'     => sanitize_key( (string) $r->get_param( 'view' ) ),
@@ -481,7 +494,12 @@ class RestController extends Controller {
 		$t      = Consent::table();
 		$ready  = $t === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $t ) ) );
 		$pages  = array();
-		foreach ( get_pages( array( 'number' => 200, 'sort_column' => 'post_title' ) ) as $p ) {
+		foreach ( get_pages(
+			array(
+				'number' => 200,
+				'sort_column' => 'post_title',
+			)
+		) as $p ) {
 			$pages[] = array(
 				'value' => (int) $p->ID,
 				'label' => $p->post_title ? $p->post_title : __( '(no title)', 'helix' ),

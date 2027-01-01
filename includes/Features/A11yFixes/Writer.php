@@ -228,7 +228,14 @@ final class Writer {
 	 * @return int
 	 */
 	public static function len( $s ) {
-		return function_exists( 'mb_strlen' ) ? mb_strlen( (string) $s, 'UTF-8' ) : strlen( utf8_decode( (string) $s ) );
+		$s = (string) $s;
+		if ( function_exists( 'mb_strlen' ) ) {
+			return mb_strlen( $s, 'UTF-8' );
+		}
+		// Fallback for installs without mbstring: count UTF-8 characters by
+		// stripping continuation bytes (0x80-0xBF). utf8_decode() was removed
+		// in PHP 8.2.
+		return strlen( preg_replace( '/[\x80-\xBF]/', '', $s ) );
 	}
 
 	/**
@@ -269,7 +276,7 @@ final class Writer {
 		if ( false !== $sp && $sp > $max * 0.6 ) {
 			$cut = function_exists( 'mb_substr' ) ? mb_substr( $cut, 0, $sp, 'UTF-8' ) : substr( $cut, 0, $sp );
 		}
-		return rtrim( $cut, " ,;:-–—" ) . $end;
+		return rtrim( $cut, ' ,;:-–—' ) . $end;
 	}
 
 	/**

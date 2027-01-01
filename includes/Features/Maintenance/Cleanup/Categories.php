@@ -299,7 +299,7 @@ final class Categories {
 					'where' => "c.comment_approved = '{$status}'" . self::only_sql( $id, 'c.comment_ID' ),
 					'key'   => 'c.comment_ID',
 					'size'  => 'LENGTH(c.comment_content) + LENGTH(c.comment_author) + LENGTH(c.comment_author_url) + 256',
-					'label' => "CONCAT(LEFT(c.comment_content, 80))",
+					'label' => 'CONCAT(LEFT(c.comment_content, 80))',
 					'date'  => 'c.comment_date',
 				);
 			case 'orphan_postmeta':

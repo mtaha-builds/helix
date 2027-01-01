@@ -191,7 +191,12 @@ class RestController extends Controller {
 				Restorer::drop_shadow( (array) $left );
 			}
 		}
-		foreach ( Archives::query( array( 'status' => 'running', 'per_page' => 20 ) )['items'] as $row ) {
+		foreach ( Archives::query(
+			array(
+				'status' => 'running',
+				'per_page' => 20,
+			)
+		)['items'] as $row ) {
 			if ( '' === (string) $row['job_id'] ) {
 				continue;
 			}
@@ -380,7 +385,11 @@ class RestController extends Controller {
 			}
 			$driver = Destinations::driver( $dest );
 			if ( is_wp_error( $driver ) ) {
-				$results[] = array( 'destination' => $dest, 'ok' => false, 'message' => $driver->get_error_message() );
+				$results[] = array(
+					'destination' => $dest,
+					'ok' => false,
+					'message' => $driver->get_error_message(),
+				);
 				continue;
 			}
 			$site = isset( $info['site'] ) ? (string) $info['site'] : '';
@@ -395,7 +404,12 @@ class RestController extends Controller {
 				}
 			}
 			Destinations::record( $dest, $ok, $msg );
-			$results[] = array( 'destination' => $dest, 'label' => Destinations::label( $dest ), 'ok' => $ok, 'message' => $msg );
+			$results[] = array(
+				'destination' => $dest,
+				'label' => Destinations::label( $dest ),
+				'ok' => $ok,
+				'message' => $msg,
+			);
 		}
 		return $this->ok( array( 'results' => $results ) );
 	}
@@ -548,9 +562,12 @@ class RestController extends Controller {
 			if ( ! is_array( $m ) || ! isset( $m['format'] ) || 'helix-backup' !== $m['format'] || ( isset( $m['uid'] ) && $m['uid'] !== $uid ) ) {
 				continue;
 			}
-			$m    = map_deep( $m, static function ( $v ) {
-				return is_string( $v ) ? sanitize_text_field( $v ) : $v;
-			} );
+			$m    = map_deep(
+				$m,
+				static function ( $v ) {
+					return is_string( $v ) ? sanitize_text_field( $v ) : $v;
+				}
+			);
 			$m['files'] = array_values(
 				array_filter(
 					isset( $m['files'] ) ? (array) $m['files'] : array(),

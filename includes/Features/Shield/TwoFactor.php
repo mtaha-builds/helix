@@ -802,9 +802,19 @@ final class TwoFactor {
 			$q['capability__in'] = array( 'edit_posts' );
 		}
 		if ( 'on' === $args['status'] ) {
-			$q['meta_query'] = array( array( 'key' => self::META, 'compare' => 'EXISTS' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			$q['meta_query'] = array(
+				array(
+					'key' => self::META,
+					'compare' => 'EXISTS',
+				),
+			); // phpcs:ignore WordPress.DB.SlowDBQuery
 		} elseif ( 'off' === $args['status'] ) {
-			$q['meta_query'] = array( array( 'key' => self::META, 'compare' => 'NOT EXISTS' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+			$q['meta_query'] = array(
+				array(
+					'key' => self::META,
+					'compare' => 'NOT EXISTS',
+				),
+			); // phpcs:ignore WordPress.DB.SlowDBQuery
 		}
 		if ( ! empty( $args['q'] ) ) {
 			$q['search']         = '*' . $args['q'] . '*';

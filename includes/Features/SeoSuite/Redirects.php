@@ -265,7 +265,7 @@ final class Redirects {
 		if ( 'GET' !== $method && 'HEAD' !== $method ) {
 			return;
 		}
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '/';
 		$uri = (string) $uri;
 		if ( preg_match( '#/(wp-admin|wp-login\.php|wp-json|xmlrpc\.php|wp-cron\.php)#i', $uri ) ) {
 			return;
@@ -395,12 +395,26 @@ final class Redirects {
 		}
 		$dupe = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . self::table() . ' WHERE source_hash = %s AND match_type = %s AND id <> %d LIMIT 1', $rule['source_hash'], $rule['match_type'], (int) $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL
 		if ( $dupe ) {
-			return new \WP_Error( 'helix_seo_duplicate', __( 'A redirect from this address already exists.', 'helix' ), array( 'status' => 409, 'existing' => $dupe ) );
+			return new \WP_Error(
+				'helix_seo_duplicate',
+				__( 'A redirect from this address already exists.', 'helix' ),
+				array(
+					'status' => 409,
+					'existing' => $dupe,
+				)
+			);
 		}
 		if ( $rule['enabled'] ) {
 			$loop = self::loop_for( $rule, (int) $id );
 			if ( $loop ) {
-				return new \WP_Error( 'helix_seo_loop', sprintf( /* translators: %s: chain */ __( 'This redirect would create a loop: %s', 'helix' ), implode( ' → ', $loop ) ), array( 'status' => 409, 'chain' => $loop ) );
+				return new \WP_Error(
+					'helix_seo_loop',
+					sprintf( /* translators: %s: chain */ __( 'This redirect would create a loop: %s', 'helix' ), implode( ' → ', $loop ) ),
+					array(
+						'status' => 409,
+						'chain' => $loop,
+					)
+				);
 			}
 		}
 		$now                = current_time( 'mysql', true );

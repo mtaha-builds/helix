@@ -110,10 +110,15 @@ final class SiteWriter {
 
 		$path = (string) wp_parse_url( $url, PHP_URL_PATH );
 		$path = '/' . trim( $path, '/' ) . '/';
+		$live = \Helix\Features\Staging\Ops::live_url();
 		$lines = array(
 			'',
 			'// ---- Helix staging copy "' . $name . '" (generated ' . gmdate( 'Y-m-d H:i' ) . ' UTC). Not used by the live site. ----',
 			"define( 'HELIX_STAGING', " . var_export( (string) $name, true ) . ' );',
+			// HELIX_STAGING_LIVE is read by the packaged mu-plugins/helix-staging.php
+			// guard (shipped as a static file; never generated at runtime) so it can
+			// link the admin bar back to the live site.
+			"define( 'HELIX_STAGING_LIVE', " . var_export( (string) $live, true ) . ' );',
 			"define( 'WP_HOME', " . var_export( (string) $url, true ) . ' );',
 			"define( 'WP_SITEURL', " . var_export( (string) $url, true ) . ' );',
 			"define( 'WP_ENVIRONMENT_TYPE', 'staging' );",
@@ -170,77 +175,41 @@ final class SiteWriter {
 	}
 
 	/**
-	 * The must-use plugin that runs only inside the staging copy.
+	 * Absolute path to the packaged staging-guard mu-plugin file.
 	 *
-	 * Login required for every page, search engines told to stay away, a coloured STAGING
-	 * badge in the admin bar, no outgoing email, and the staging copy can never create staging
-	 * copies of its own.
+	 * The mu-plugin is shipped verbatim inside the plugin package and copied
+	 * (never generated at runtime) into each staging copy. The two per-copy
+	 * values it needs — HELIX_STAGING (name) and HELIX_STAGING_LIVE (live URL) —
+	 * come from constants the staging builder writes into the staging copy's
+	 * wp-config.php via {@see self::wp_config()}. Because no PHP is synthesized
+	 * at install time this complies with WordPress.org's "do not create
+	 * executable PHP" guideline for generated drop-ins.
 	 *
-	 * @param string $name Staging name.
-	 * @param string $live Live site address.
 	 * @return string
 	 */
-	public static function mu_plugin( $name, $live ) {
-		$name = preg_replace( '/[^a-z0-9\-]/', '', strtolower( (string) $name ) );
-		// A PHP literal, so a quote in the address can never break out of the string.
-		$live = var_export( esc_url_raw( (string) $live ), true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_var_export
-		return <<<PHP
-<?php
-/**
- * Plugin Name: Helix staging guard
- * Description: Added by Helix to this staging copy only. Requires login, blocks search engines and outgoing email, and marks the admin bar. Deleting the staging copy removes it.
- * Author: Muhammad Taha
- */
-
-defined( 'ABSPATH' ) || exit;
-
-if ( ! defined( 'HELIX_STAGING' ) ) {
-	return; // Never active outside the staging copy.
-}
-
-const HELIX_STAGING_GUARD_LIVE = {$live};
-
-// Search engines: noindex everywhere, robots.txt disallows everything, "Discourage" stays on.
-add_filter( 'pre_option_blog_public', function () { return '0'; } );
-add_filter( 'wp_robots', function ( \$robots ) { \$robots['noindex'] = true; \$robots['nofollow'] = true; return \$robots; } );
-add_filter( 'robots_txt', function () { return "User-agent: *\\nDisallow: /\\n"; }, 999 );
-add_action( 'send_headers', function () { header( 'X-Robots-Tag: noindex, nofollow', true ); } );
-
-// Login required for everything except the login screen itself.
-add_action( 'template_redirect', function () {
-	if ( ! is_user_logged_in() && ! is_robots() && ! is_favicon() ) {
-		auth_redirect();
+	public static function mu_plugin_source_file() {
+		return wp_normalize_path( __DIR__ . '/staging-guard.dropin.php' );
 	}
-}, 0 );
-add_filter( 'rest_authentication_errors', function ( \$result ) {
-	if ( null === \$result && ! is_user_logged_in() ) {
-		return new WP_Error( 'helix_staging_login', 'Log in to use this staging copy.', array( 'status' => 401 ) );
-	}
-	return \$result;
-} );
-add_filter( 'xmlrpc_enabled', '__return_false' );
 
-// No email leaves a staging copy (orders, forms and password emails would reach real people).
-add_filter( 'pre_wp_mail', function () { return false; }, 999 );
-
-// A clear STAGING badge in the admin bar, front end and admin.
-add_action( 'admin_bar_menu', function ( \$bar ) {
-	\$bar->add_node( array(
-		'id'    => 'helix-staging',
-		'title' => 'STAGING — {$name}',
-		'href'  => HELIX_STAGING_GUARD_LIVE,
-		'meta'  => array( 'title' => 'This is a staging copy. Changes here do not affect the live site until you push them from Helix on the live site.' ),
-	) );
-}, 1 );
-\$helix_staging_css = function () {
-	echo '<style id="helix-staging-guard">#wpadminbar{background:#b32d2e}#wpadminbar #wp-admin-bar-helix-staging>.ab-item{background:#8a1f1f;color:#fff;font-weight:600;letter-spacing:.04em}</style>';
-};
-add_action( 'wp_head', \$helix_staging_css );
-add_action( 'admin_head', \$helix_staging_css );
-add_action( 'login_head', \$helix_staging_css );
-add_filter( 'login_message', function ( \$m ) { return '<p class="message"><strong>Staging copy.</strong> Log in with your live-site account.</p>' . \$m; } );
-
-PHP;
+	/**
+	 * Back-compatible shim: returns the contents of the packaged mu-plugin
+	 * file so the existing admin "view loader" UI and older callers still
+	 * work. No generation occurs; the file is read verbatim.
+	 *
+	 * The $name and $live arguments are ignored — those values travel via
+	 * wp-config.php constants, not the file body.
+	 *
+	 * @param string $name Staging name (ignored, kept for signature compat).
+	 * @param string $live Live site URL (ignored, kept for signature compat).
+	 * @return string
+	 */
+	public static function mu_plugin( $name = '', $live = '' ) {
+		unset( $name, $live );
+		$file = self::mu_plugin_source_file();
+		if ( ! is_readable( $file ) ) {
+			return '';
+		}
+		return (string) file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
 	}
 
 	/**

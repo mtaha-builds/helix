@@ -134,8 +134,17 @@ final class Pusher {
 				'ai'      => 0,
 				'mode'    => 'staging',
 				'walk'    => null,
-				'counts'  => array( 'A' => 0, 'M' => 0, 'D' => 0, 'bytes' => 0 ),
-				'samples' => array( 'A' => array(), 'M' => array(), 'D' => array() ),
+				'counts'  => array(
+					'A' => 0,
+					'M' => 0,
+					'D' => 0,
+					'bytes' => 0,
+				),
+				'samples' => array(
+					'A' => array(),
+					'M' => array(),
+					'D' => array(),
+				),
 				'areas'   => array(),
 			);
 		}
@@ -148,7 +157,11 @@ final class Pusher {
 			if ( null === $c['walk'] ) {
 				$c['walk'] = array( 'stack' => array( $rel0 ) );
 				if ( ! isset( $c['areas'][ $area ] ) ) {
-					$c['areas'][ $area ] = array( 'A' => 0, 'M' => 0, 'D' => 0 );
+					$c['areas'][ $area ] = array(
+						'A' => 0,
+						'M' => 0,
+						'D' => 0,
+					);
 				}
 			}
 			$lines = '';
@@ -420,7 +433,10 @@ final class Pusher {
 			);
 			if ( ! empty( $c['files']['done'] ) ) {
 				$c['phase'] = 'files';
-				$c['files'] = array( 'offset' => 0, 'failed' => array() );
+				$c['files'] = array(
+					'offset' => 0,
+					'failed' => array(),
+				);
 			}
 		}
 
@@ -615,11 +631,26 @@ final class Pusher {
 				'failed_files' => isset( $c['failed_files'] ) ? $c['failed_files'] : array(),
 			)
 		);
-		Registry::put_site( $site['name'], array( 'last_push' => $id, 'last_push_at' => gmdate( 'Y-m-d H:i:s' ) ) );
+		Registry::put_site(
+			$site['name'],
+			array(
+				'last_push' => $id,
+				'last_push_at' => gmdate( 'Y-m-d H:i:s' ),
+			)
+		);
 		Registry::set_plan( null );
 		/* translators: %s: name */
 		$title = sprintf( __( 'Staging copy "%s" was pushed to live', 'helix' ), $site['name'] );
-		Events::emit( 'staging.pushed', 'medium', $title, array( 'push' => $id, 'tables' => count( $pairs ), 'files' => $push['counts'] ) );
+		Events::emit(
+			'staging.pushed',
+			'medium',
+			$title,
+			array(
+				'push' => $id,
+				'tables' => count( $pairs ),
+				'files' => $push['counts'],
+			)
+		);
 		Notifications::add(
 			array(
 				'type'     => 'staging.pushed',

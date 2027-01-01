@@ -38,7 +38,15 @@ final class Events {
 		add_action(
 			'helix_scan_started',
 			static function ( $scan_id, $snapshot_id ) {
-				self::emit( 'scan.started', 'info', __( 'Scan started', 'helix' ), array( 'scan_id' => (int) $scan_id, 'snapshot_id' => (int) $snapshot_id ) );
+				self::emit(
+					'scan.started',
+					'info',
+					__( 'Scan started', 'helix' ),
+					array(
+						'scan_id' => (int) $scan_id,
+						'snapshot_id' => (int) $snapshot_id,
+					)
+				);
 			},
 			10,
 			2
@@ -46,7 +54,15 @@ final class Events {
 		add_action(
 			'helix_scan_completed',
 			static function ( $snapshot_id, $scan_id ) {
-				self::emit( 'scan.completed', 'info', __( 'Scan completed', 'helix' ), array( 'scan_id' => (int) $scan_id, 'snapshot_id' => (int) $snapshot_id ) );
+				self::emit(
+					'scan.completed',
+					'info',
+					__( 'Scan completed', 'helix' ),
+					array(
+						'scan_id' => (int) $scan_id,
+						'snapshot_id' => (int) $snapshot_id,
+					)
+				);
 			},
 			10,
 			2
@@ -65,7 +81,15 @@ final class Events {
 				if ( $new > 0 ) {
 					/* translators: %d: number of new issues */
 					$title = sprintf( _n( '%d new issue found', '%d new issues found', $new, 'helix' ), $new );
-					self::emit( 'issue.opened', 'medium', $title, array( 'snapshot_id' => (int) $snapshot_id, 'stats' => $stats ) );
+					self::emit(
+						'issue.opened',
+						'medium',
+						$title,
+						array(
+							'snapshot_id' => (int) $snapshot_id,
+							'stats' => $stats,
+						)
+					);
 					Notifications::add(
 						array(
 							'type'     => 'issue.opened',
@@ -83,7 +107,16 @@ final class Events {
 		add_action(
 			'helix_issue_status_changed',
 			static function ( $id, $status, $old ) {
-				self::emit( 'issue.status', 'info', __( 'Issue status changed', 'helix' ), array( 'issue_id' => (int) $id, 'status' => (string) $status, 'from' => (string) $old ) );
+				self::emit(
+					'issue.status',
+					'info',
+					__( 'Issue status changed', 'helix' ),
+					array(
+						'issue_id' => (int) $id,
+						'status' => (string) $status,
+						'from' => (string) $old,
+					)
+				);
 			},
 			10,
 			3

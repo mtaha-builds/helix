@@ -194,8 +194,8 @@ final class Repository {
 	/**
 	 * Next URLs to check: never checked first, then oldest.
 	 *
-	 * @param string $before      Only rows checked before this UTC datetime (or never).
-	 * @param bool   $external    Include external URLs.
+	 * @param string   $before      Only rows checked before this UTC datetime (or never).
+	 * @param bool     $external    Include external URLs.
 	 * @param string[] $skip_hosts Hosts to leave for later (rate limited).
 	 * @param int      $limit      Limit.
 	 * @return array
@@ -271,7 +271,7 @@ final class Repository {
 	/**
 	 * Reset rows so the next run checks them again.
 	 *
-	 * @param int[] $ids Ids (empty = by status).
+	 * @param int[]  $ids Ids (empty = by status).
 	 * @param string $status Optional status filter.
 	 * @return int Rows.
 	 */
